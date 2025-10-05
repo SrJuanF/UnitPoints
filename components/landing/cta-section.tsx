@@ -5,9 +5,11 @@ import { Card } from "@/components/ui/card";
 import { ArrowRight, Github, Twitter, Sparkles, Zap } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/hooks";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function CTASection() {
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   return (
     <section className="py-16 bg-gradient-to-t from-background via-background/95 to-primary/5 relative overflow-hidden">
@@ -24,18 +26,16 @@ export function CTASection() {
         <Card className="max-w-5xl mx-auto p-10 md:p-16 glass-surface-strong gradient-border shadow-2xl shadow-primary/10 hover-lift animate-fade-in">
           <div className="text-center space-y-8">
             <h2 className="font-display font-bold text-5xl md:text-6xl text-balance leading-tight animate-fade-in">
-              Ready to Start Earning{" "}
+              {t("readyToStart")}{" "}
               <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent text-glow">
-                UnitPoints?
+                {t("unitPoints")}?
               </span>
             </h2>
             <p
               className="text-xl md:text-2xl text-muted-foreground text-balance max-w-3xl mx-auto leading-relaxed animate-fade-in"
               style={{ animationDelay: "0.2s" }}
             >
-              Join our community today and start earning rewards for your
-              contributions. Participate in events, vote on proposals, and shape
-              the future of the platform.
+              {t("joinCommunity")}
             </p>
 
             <div
@@ -50,7 +50,7 @@ export function CTASection() {
                 >
                   <Link href="/dashboard">
                     <Zap className="h-6 w-6 group-hover:animate-pulse" />
-                    Go to Dashboard
+                    {t("gotoDashboard")}
                     <ArrowRight className="h-6 w-6 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </Button>
@@ -63,7 +63,7 @@ export function CTASection() {
                   >
                     <Link href="/auth/login">
                       <Sparkles className="h-6 w-6 group-hover:animate-pulse" />
-                      Launch App
+                      {t("launchApp")}
                       <ArrowRight className="h-6 w-6 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   </Button>
@@ -74,7 +74,7 @@ export function CTASection() {
                     className="gap-3 text-xl px-11 py-7 glass-surface-strong border-2 border-primary/30 hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-105 hover-lift group"
                   >
                     <Link href="/test">
-                      View Demo
+                      {t("viewDemo")}
                       <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   </Button>
@@ -110,9 +110,7 @@ export function CTASection() {
           className="text-center mt-6 text-base text-muted-foreground animate-fade-in"
           style={{ animationDelay: "0.8s" }}
         >
-          <p className="font-medium">
-            Built for LATIN HACK 2025 • Powered by Polkadot Asset Hub
-          </p>
+          <p className="font-medium">{t("builtForLatinHack")}</p>
         </div>
       </div>
     </section>

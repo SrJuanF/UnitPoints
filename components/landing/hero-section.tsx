@@ -6,11 +6,18 @@ import { ArrowRight, Sparkles, Zap } from "lucide-react";
 import { ScrollIndicator } from "./scroll-indicator";
 import Link from "next/link";
 import { useAuth } from "@/hooks";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function HeroSection() {
   const { user } = useAuth();
+  const { t, language } = useLanguage();
   const [scrollY, setScrollY] = useState(0);
+  const [mounted, setMounted] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,10 +35,10 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-[65vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-primary/5 pt-8 md:pt-6 pb-20"
+      className="relative min-h-[65vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-primary/5 pt-24 md:pt-20 pb-20 z-10"
     >
       {/* Enhanced Parallax Background Elements - Limited to upper portion */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden z-0">
         {/* Primary floating orb - positioned higher */}
         <div
           className="absolute top-10 left-10 w-64 h-64 bg-primary/15 rounded-full blur-3xl animate-float opacity-50"
@@ -90,48 +97,63 @@ export function HeroSection() {
           <h1
             className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-balance leading-[1.05] tracking-tight"
             style={{
-              transform: `translateY(${scrollY * 50}px)`,
-              opacity: 1 - scrollY * 0.8,
+              transform: `translateY(${Math.min(scrollY * 30, 50)}px)`,
+              opacity: Math.max(1 - scrollY * 0.6, 0.2),
             }}
           >
-            <span
-              className="block animate-fade-in"
-              style={{ animationDelay: "0.1s" }}
-            >
-              Earn.
-            </span>
-            <span
-              className="block animate-fade-in"
-              style={{ animationDelay: "0.2s" }}
-            >
-              Play.
-            </span>
-            <span
-              className="block bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent animate-fade-in"
-              style={{ animationDelay: "0.3s" }}
-            >
-              Govern.
-            </span>
+            {mounted ? (
+              // Client-side rendering with translations
+              (() => {
+                const text = t("earnPlayGovern");
+                const words = text
+                  .split(".")
+                  .map((word) => word.trim())
+                  .filter((word) => word.length > 0);
+
+                return words.map((word, index) => (
+                  <span
+                    key={`${word}-${index}`}
+                    className={`block ${
+                      index === words.length - 1
+                        ? "bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
+                        : ""
+                    }`}
+                  >
+                    {word}.
+                  </span>
+                ));
+              })()
+            ) : (
+              // Server-side rendering fallback
+              <>
+                <span className="block">Earn.</span>
+                <span className="block">Play.</span>
+                <span className="block bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+                  Govern.
+                </span>
+              </>
+            )}
           </h1>
 
           {/* Enhanced Tagline - Reduced size */}
           <p
             className="text-base md:text-lg text-muted-foreground text-balance max-w-2xl mx-auto animate-fade-in"
             style={{
-              transform: `translateY(${scrollY * 30}px)`,
-              opacity: 1 - scrollY * 0.8,
+              transform: `translateY(${Math.min(scrollY * 20, 40)}px)`,
+              opacity: Math.max(1 - scrollY * 0.6, 0.2),
               animationDelay: "0.4s",
             }}
           >
-            A gamified reward platform where you earn UnitPoints for community
-            contributions and use them for DAO governance.
+            {mounted
+              ? t("gamifiedReward")
+              : "A gamified reward platform on Polkadot Asset Hub"}
           </p>
 
           <div
             className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6 animate-fade-in"
             style={{
-              transform: `translateY(${scrollY * 20}px)`,
-              opacity: 1 - scrollY * 0.8,
+              transform: `translateY(${Math.min(scrollY * 15, 30)}px)`,
+              opacity: Math.max(1 - scrollY * 0.6, 0.2),
               animationDelay: "0.5s",
             }}
           >

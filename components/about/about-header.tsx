@@ -27,9 +27,9 @@ const stats = [
 
 export function AboutHeader() {
   return (
-    <div className="text-center space-y-8 mb-12">
+    <div className="text-center space-y-2 mb-12">
       <div className="animate-fade-in">
-        <div className="inline-flex items-center justify-center h-24 w-24 rounded-full bg-gradient-to-br from-primary via-secondary to-accent mb-8 shadow-2xl shadow-primary/40 hover-lift relative">
+        <div className="inline-flex items-center justify-center h-24 w-24 rounded-full bg-gradient-to-br from-primary via-secondary to-accent mb-4 shadow-2xl shadow-primary/40 hover-lift relative">
           <Users className="h-12 w-12 text-white animate-pulse" />
           <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20 animate-pulse" />
         </div>

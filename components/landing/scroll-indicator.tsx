@@ -12,10 +12,22 @@ export function ScrollIndicator({
 }: ScrollIndicatorProps) {
   const [progress, setProgress] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const [initialized, setInitialized] = useState(false);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    setMounted(true);
+    // Use setTimeout to ensure DOM is fully ready
+    const timer = setTimeout(() => {
+      setMounted(true);
+
+      // Initialize progress based on current scroll position
+      const initialY = window.scrollY;
+      const initialViewport = window.innerHeight || 1;
+      const initialRatio = Math.min(1, initialY / initialViewport);
+      setProgress(initialRatio);
+      setInitialized(true);
+    }, 50); // Small delay to prevent flash
+
     const onScroll = () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(() => {
@@ -25,24 +37,26 @@ export function ScrollIndicator({
         setProgress(ratio);
       });
     };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  const opacity = mounted ? Math.max(0, 1 - progress * 1.7) : 1;
+  const opacity = initialized ? Math.max(0, 1 - progress * 1.7) : 0;
   const translateY = mounted ? progress * 6 : 0;
 
   return (
     <a
       href={`#${targetId}`}
       aria-label="Scroll to content"
-      className={`pointer-events-auto fixed bottom-6 md:bottom-10 left-1/2 -translate-x-1/2 group z-50 ${className}`}
+      className={`pointer-events-auto fixed bottom-8 left-1/2 transform -translate-x-1/2 group z-50 ${className}`}
       style={{
         opacity,
-        transform: `translate(-50%, 0) translateY(${translateY}px)`,
+        transform: `translateX(-50%) translateY(${translateY}px)`,
       }}
     >
       <div className="relative">

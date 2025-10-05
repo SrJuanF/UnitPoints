@@ -29,7 +29,7 @@ export default function AboutPage() {
       <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:50px_50px]" />
 
       <Navbar />
-      <div className="container px-4 py-12 mx-auto relative z-10 max-w-7xl">
+      <div className="container px-4 py-24 mx-auto relative z-10 max-w-7xl">
         <div className="animate-fade-in">
           <AboutHeader />
         </div>

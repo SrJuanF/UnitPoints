@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -33,6 +34,30 @@ export function Navbar() {
   const pathname = usePathname();
   const { user, isAuthenticated, logout } = useAuth();
   const { t } = useLanguage();
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Show navbar at top of page
+      if (currentScrollY < 10) {
+        setIsVisible(true);
+      }
+      // Hide on scroll down, show on scroll up
+      else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        setIsVisible(false);
+      } else if (currentScrollY < lastScrollY) {
+        setIsVisible(true);
+      }
+
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
 
   const getNavItems = () => {
     const baseItems = [
@@ -69,7 +94,11 @@ export function Navbar() {
   const navItems = getNavItems();
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border/50 glass-surface-strong shadow-lg shadow-black/5">
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 w-full border-b border-border/50 glass-surface-strong shadow-lg shadow-black/5 transition-transform duration-300 ease-in-out ${
+        isVisible ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
       <div className="container mx-auto px-4">
         <div className="flex h-18 items-center justify-between">
           <div className="flex items-center gap-10">

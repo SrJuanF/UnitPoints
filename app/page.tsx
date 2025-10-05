@@ -1,7 +1,7 @@
-import { HeroSection } from "@/components/landing/hero-section"
-import { TimelineSection } from "@/components/landing/timeline-section"
-import { CTASection } from "@/components/landing/cta-section"
-import { Navbar } from "@/components/navbar"
+import { HeroSection } from "@/components/landing/hero-section";
+import { TimelineSection } from "@/components/landing/timeline-section";
+import { CTASection } from "@/components/landing/cta-section";
+import { Navbar } from "@/components/navbar";
 
 export default function HomePage() {
   return (
@@ -11,5 +11,5 @@ export default function HomePage() {
       <TimelineSection />
       <CTASection />
     </main>
-  )
+  );
 }

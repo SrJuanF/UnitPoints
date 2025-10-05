@@ -17,8 +17,10 @@ import { useEvents, useAuth } from "@/hooks";
 import { Calendar, Search, Trophy } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export default function EventsPage() {
+  const { t } = useLanguage();
   const { events, loading, subscribeToEvent } = useEvents();
   const { user, isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
@@ -61,14 +63,14 @@ export default function EventsPage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <Navbar />
-      <div className="container px-4 py-20 mx-auto animate-fade-in">
+      <div className="container px-4 pt-32 pb-24 mx-auto animate-fade-in">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16 animate-fade-in">
             <h1 className="font-display font-bold text-5xl md:text-6xl mb-6 text-glow leading-tight">
-              Discover Events
+              {t("discoverEvents")}
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground text-balance leading-relaxed">
-              Join exciting events and earn UnitPoints for your participation.
+              {t("joinExcitingEvents")}
             </p>
           </div>
 
@@ -77,7 +79,7 @@ export default function EventsPage() {
             className="relative mb-12 animate-fade-in"
             style={{ animationDelay: "0.2s" }}
           >
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-foreground/70 z-10" />
             <Input
               placeholder="Search events..."
               value={searchQuery}
