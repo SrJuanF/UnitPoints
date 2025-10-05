@@ -9,7 +9,7 @@ import { RecentSwaps } from "@/components/swap/recent-swaps";
 import { SwapStats } from "@/components/swap/swap-stats";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Lock, User } from "lucide-react";
+import { Lock, User, Wallet } from "lucide-react";
 import Link from "next/link";
 
 export default function SwapPage() {
@@ -20,7 +20,7 @@ export default function SwapPage() {
 
   if (!hasAccess) {
     return (
-      <main className="min-h-screen swap-page-bg relative overflow-hidden">
+      <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 relative overflow-hidden">
         {/* Background decorations */}
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-20 left-1/4 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-float" />
@@ -49,33 +49,22 @@ export default function SwapPage() {
               </h1>
 
               <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                The Swap feature is exclusively available for registered users.
-                Please sign up or log in with a user account to access token
-                swapping.
+                The Swap feature requires a connected MetaMask wallet. Please
+                connect your wallet to access token swapping.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 {!isAuthenticated ? (
-                  <>
-                    <Button
-                      asChild
-                      size="lg"
-                      className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                    >
-                      <Link href="/auth/signup">
-                        <User className="mr-2 h-5 w-5" />
-                        Sign Up as User
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="lg"
-                      className="border-primary/30 hover:bg-primary/10 transition-all duration-300"
-                    >
-                      <Link href="/auth/login">Log In</Link>
-                    </Button>
-                  </>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                  >
+                    <Link href="/auth/login">
+                      <Wallet className="mr-2 h-5 w-5" />
+                      Connect MetaMask
+                    </Link>
+                  </Button>
                 ) : (
                   <Button
                     asChild
@@ -104,7 +93,7 @@ export default function SwapPage() {
 
   // Original swap page content for authorized users
   return (
-    <main className="min-h-screen swap-page-bg relative overflow-hidden">
+    <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 relative overflow-hidden">
       {/* Background decorations */}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute top-20 left-1/4 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-float" />

@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { useAuth, useToast } from "@/hooks";
+import { useAuth, useToast, useWallet } from "@/hooks";
 import {
   Building2,
   CreditCard,
@@ -29,6 +29,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
+import { HybridAuthService } from "@/hooks/core/hybrid-auth-service";
+import { CONTRACT_ADDRESSES } from "@/lib/constants";
 
 const STEPS = [
   { id: 1, title: "Welcome", icon: Building2 },
@@ -42,8 +44,21 @@ export default function CompanyOnboardingPage() {
   const router = useRouter();
   const { user, updateUser } = useAuth();
   const { toast } = useToast();
+  const wallet = useWallet();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
+
+  // Initialize the hybrid auth service
+  const [authService] = useState(
+    () =>
+      new HybridAuthService(
+        "/api", // Your backend API base URL
+        {
+          auth: CONTRACT_ADDRESSES.AUTH,
+          userRegistry: CONTRACT_ADDRESSES.USER_REGISTRY,
+        }
+      )
+  );
 
   // Form state
   const [selectedPlan, setSelectedPlan] = useState<
@@ -70,17 +85,71 @@ export default function CompanyOnboardingPage() {
 
   const handleComplete = async () => {
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      // Future enhancement: persist company onboarding metadata (plan, points, flags) once User type supports it
-      updateUser({ name: user?.name || "" });
+
+    try {
+      // Step 1: Connect wallet if not already connected (for email-created accounts)
+      if (!user?.walletAddress || user.isEmailAccount) {
+        toast({
+          title: "Connecting wallet...",
+          description: "Please connect your MetaMask wallet to complete setup",
+        });
+
+        const walletConnection = await wallet.connect();
+
+        if (
+          !walletConnection ||
+          !walletConnection.address ||
+          !walletConnection.provider
+        ) {
+          throw new Error("Failed to connect wallet");
+        }
+
+        // Step 2: Register company on smart contract using HybridAuthService
+        toast({
+          title: "Registering company...",
+          description: "Creating your company profile on the blockchain",
+        });
+
+        const result = await authService.registerWithMetaMask(
+          {
+            name: user?.name || "Company",
+            email: user?.email || "",
+            role: "company",
+          },
+          walletConnection.address,
+          walletConnection.signer!
+        );
+
+        if (!result.success) {
+          throw new Error(result.error || "Registration failed");
+        }
+
+        // Step 3: Update user with wallet address and mark as non-email account
+        updateUser({
+          ...user,
+          walletAddress: walletConnection.address,
+          isEmailAccount: false, // Now connected to blockchain
+        });
+      }
+
+      // Step 4: Complete onboarding
       toast({
         title: "Onboarding complete!",
-        description: "Welcome to UnitPoints. Let's start creating events!",
+        description:
+          "Welcome to UnitPoints. Your company is now registered on the blockchain!",
       });
+
       router.push("/company/dashboard");
+    } catch (error: any) {
+      console.error("Onboarding completion error:", error);
+      toast({
+        title: "Setup failed",
+        description: error.message || "Please try again",
+        variant: "destructive",
+      });
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   const calculateMarkup = (points: number) => {

@@ -36,8 +36,8 @@ const stats = [
 
 export function LiquidityStats() {
   return (
-    <Card className="swap-card-dark p-6 shadow-lg border border-white/10">
-      <h3 className="font-display font-semibold text-lg md:text-xl mb-5 text-white tracking-tight">
+    <Card className="p-6">
+      <h3 className="font-display font-semibold text-lg md:text-xl mb-5 text-foreground tracking-tight">
         Liquidity Pool
       </h3>
       <div className="space-y-4">
@@ -46,17 +46,17 @@ export function LiquidityStats() {
           return (
             <div
               key={stat.label}
-              className="flex items-center justify-between p-3 rounded-lg bg-black/30 hover:bg-black/40 backdrop-blur-sm border border-white/10 transition-colors"
+              className="flex items-center justify-between p-3 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center">
                   <Icon className={`h-5 w-5 ${stat.color}`} />
                 </div>
                 <div>
-                  <p className="text-xs text-white/50 font-medium uppercase tracking-wide">
+                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
                     {stat.label}
                   </p>
-                  <p className="font-semibold text-white text-sm">
+                  <p className="font-semibold text-foreground text-sm">
                     {stat.value}
                   </p>
                 </div>

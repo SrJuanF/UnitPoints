@@ -1,13 +1,13 @@
 "use client";
 
-import { useWeb3 } from "@/components/providers/web3-provider";
+import { useWallet } from "@/hooks";
 import { useToken } from "@/hooks";
 import { Card } from "@/components/ui/card";
 import { Coins, TrendingUp } from "lucide-react";
 import { shortenAddress } from "@/lib/web3-utils";
 
 export function DashboardHeader() {
-  const { account, isConnected } = useWeb3();
+  const { address, isConnected } = useWallet();
   const { balance } = useToken();
 
   if (!isConnected) {
@@ -29,7 +29,7 @@ export function DashboardHeader() {
         <h1 className="section-title text-3xl md:text-4xl mb-1">
           Welcome back{" "}
           <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            {account ? shortenAddress(account) : "User"}
+            {address ? shortenAddress(address) : "User"}
           </span>
         </h1>
         <p className="subheading-muted">

@@ -1,169 +1,232 @@
-"use client"
+// Enhanced wallet hook with MetaMask integration
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
-import { ethers } from "ethers"
-import { NETWORK_CONFIG } from "@/lib/constants"
+import { useState, useCallback, useEffect } from "react";
+import { ethers } from "ethers";
+
+declare global {
+  interface Window {
+    ethereum?: any;
+  }
+}
+
+interface WalletState {
+  provider: ethers.BrowserProvider | null;
+  signer: ethers.JsonRpcSigner | null;
+  address: string | null;
+  chainId: number | null;
+  isConnected: boolean;
+  isConnecting: boolean;
+}
 
 export function useWallet() {
-  const [provider, setProvider] = useState<ethers.BrowserProvider | null>(null)
-  const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null)
-  const [account, setAccount] = useState<string | null>(null)
-  const [chainId, setChainId] = useState<number | null>(null)
-  const [isConnected, setIsConnected] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [wallet, setWallet] = useState<WalletState>({
+    provider: null,
+    signer: null,
+    address: null,
+    chainId: null,
+    isConnected: false,
+    isConnecting: false,
+  });
 
+  const [error, setError] = useState<string | null>(null);
+
+  // Check if MetaMask is installed
+  const isMetaMaskInstalled = useCallback(() => {
+    return (
+      typeof window !== "undefined" && typeof window.ethereum !== "undefined"
+    );
+  }, []);
+
+  // Connect to MetaMask
   const connect = useCallback(async () => {
-    try {
-      setError(null)
-
-      if (typeof window.ethereum === "undefined") {
-        const error = "Please install MetaMask to use this feature"
-        setError(error)
-        console.error("[v0] MetaMask not found")
-        return { error }
-      }
-
-      console.log("[v0] Requesting MetaMask accounts...")
-      const accounts = await window.ethereum.request({
-        method: "eth_requestAccounts",
-      })
-
-      if (!accounts || accounts.length === 0) {
-        const error = "No accounts found. Please unlock MetaMask."
-        setError(error)
-        return { error }
-      }
-
-      const browserProvider = new ethers.BrowserProvider(window.ethereum)
-      const network = await browserProvider.getNetwork()
-      const walletSigner = await browserProvider.getSigner()
-      const address = await walletSigner.getAddress()
-
-      console.log("[v0] Connected to wallet:", address)
-      console.log("[v0] Network:", network.chainId.toString())
-
-      setProvider(browserProvider)
-      setSigner(walletSigner)
-      setAccount(address)
-      setChainId(Number(network.chainId))
-      setIsConnected(true)
-
-      // Check if on correct network
-      if (Number(network.chainId) !== NETWORK_CONFIG.chainId) {
-        console.warn("[v0] Wrong network. Expected:", NETWORK_CONFIG.chainId, "Got:", Number(network.chainId))
-      }
-
-      return { account: address, signer: walletSigner }
-    } catch (err: any) {
-      const errorMessage = err.message || "Failed to connect wallet"
-      setError(errorMessage)
-      console.error("[v0] Wallet connection error:", err)
-      return { error: errorMessage }
+    if (!isMetaMaskInstalled()) {
+      setError("MetaMask is not installed");
+      return null;
     }
-  }, [])
 
+    setWallet((prev) => ({ ...prev, isConnecting: true }));
+    setError(null);
+
+    try {
+      // Request account access
+      await window.ethereum.request({
+        method: "eth_requestAccounts",
+      });
+
+      // Create provider and signer
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      const signer = await provider.getSigner();
+      const address = await signer.getAddress();
+      const network = await provider.getNetwork();
+
+      const newWalletState = {
+        provider,
+        signer,
+        address,
+        chainId: Number(network.chainId),
+        isConnected: true,
+        isConnecting: false,
+      };
+
+      setWallet(newWalletState);
+      return newWalletState;
+    } catch (err: any) {
+      const errorMessage = err.message || "Failed to connect wallet";
+      setError(errorMessage);
+      setWallet((prev) => ({ ...prev, isConnecting: false }));
+      throw new Error(errorMessage);
+    }
+  }, [isMetaMaskInstalled]);
+
+  // Disconnect wallet
   const disconnect = useCallback(() => {
-    setProvider(null)
-    setSigner(null)
-    setAccount(null)
-    setChainId(null)
-    setIsConnected(false)
-    setError(null)
-    console.log("[v0] Wallet disconnected")
-  }, [])
+    setWallet({
+      provider: null,
+      signer: null,
+      address: null,
+      chainId: null,
+      isConnected: false,
+      isConnecting: false,
+    });
+    setError(null);
+  }, []);
 
-  const switchNetwork = useCallback(async () => {
-    if (!window.ethereum) return
+  // Sign message for authentication
+  const signMessage = useCallback(
+    async (message: string) => {
+      if (!wallet.signer) {
+        throw new Error("Wallet not connected");
+      }
+
+      try {
+        const signature = await wallet.signer.signMessage(message);
+        return signature;
+      } catch (err: any) {
+        const errorMessage = err.message || "Failed to sign message";
+        setError(errorMessage);
+        throw new Error(errorMessage);
+      }
+    },
+    [wallet.signer]
+  );
+
+  // Switch to specific network
+  const switchNetwork = useCallback(async (chainId: number) => {
+    if (!window.ethereum) throw new Error("MetaMask not available");
 
     try {
       await window.ethereum.request({
         method: "wallet_switchEthereumChain",
-        params: [{ chainId: `0x${NETWORK_CONFIG.chainId.toString(16)}` }],
-      })
+        params: [{ chainId: `0x${chainId.toString(16)}` }],
+      });
     } catch (err: any) {
       // If network doesn't exist, add it
       if (err.code === 4902) {
-        try {
+        // Add network logic for different environments
+        if (chainId === 31337) {
+          // Local development network (Hardhat)
           await window.ethereum.request({
             method: "wallet_addEthereumChain",
             params: [
               {
-                chainId: `0x${NETWORK_CONFIG.chainId.toString(16)}`,
-                chainName: NETWORK_CONFIG.name,
-                nativeCurrency: NETWORK_CONFIG.nativeCurrency,
-                rpcUrls: [NETWORK_CONFIG.rpcUrl],
-                blockExplorerUrls: [NETWORK_CONFIG.blockExplorer],
+                chainId: "0x7A69",
+                chainName: "Localhost",
+                rpcUrls: ["http://127.0.0.1:8545"],
+                nativeCurrency: {
+                  name: "ETH",
+                  symbol: "ETH",
+                  decimals: 18,
+                },
               },
             ],
-          })
-        } catch (addError) {
-          console.error("[v0] Error adding network:", addError)
+          });
+        } else if (chainId === 420420422) {
+          // Paseo Asset Hub TestNet
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: "0x191A4BA6",
+                chainName: "Paseo Asset Hub TestNet",
+                rpcUrls: ["https://paseo-asset-hub-rpc.polkadot.io"],
+                nativeCurrency: {
+                  name: "DOT",
+                  symbol: "DOT",
+                  decimals: 18,
+                },
+                blockExplorerUrls: [
+                  "https://blockscout-passet-hub.parity-testnet.parity.io",
+                ],
+              },
+            ],
+          });
         }
       } else {
-        console.error("[v0] Error switching network:", err)
+        throw err;
       }
     }
-  }, [])
+  }, []);
 
-  // Listen for account changes
+  // Auto-connect on page load if previously connected
   useEffect(() => {
-    if (!window.ethereum) return
+    const autoConnect = async () => {
+      if (!isMetaMaskInstalled()) return;
+
+      try {
+        const accounts = await window.ethereum.request({
+          method: "eth_accounts",
+        });
+
+        if (accounts.length > 0) {
+          await connect();
+        }
+      } catch (err) {
+        console.error("Auto-connect failed:", err);
+      }
+    };
+
+    autoConnect();
+  }, [connect, isMetaMaskInstalled]);
+
+  // Listen for account/network changes
+  useEffect(() => {
+    if (!window.ethereum) return;
 
     const handleAccountsChanged = (accounts: string[]) => {
       if (accounts.length === 0) {
-        disconnect()
-      } else if (accounts[0] !== account) {
-        setAccount(accounts[0])
-        console.log("[v0] Account changed to:", accounts[0])
+        disconnect();
+      } else {
+        connect();
       }
-    }
+    };
 
-    const handleChainChanged = (chainIdHex: string) => {
-      const newChainId = Number.parseInt(chainIdHex, 16)
-      setChainId(newChainId)
-      console.log("[v0] Chain changed to:", newChainId)
-      window.location.reload()
-    }
+    const handleChainChanged = () => {
+      // Reload page on network change for simplicity
+      window.location.reload();
+    };
 
-    window.ethereum.on("accountsChanged", handleAccountsChanged)
-    window.ethereum.on("chainChanged", handleChainChanged)
+    window.ethereum.on("accountsChanged", handleAccountsChanged);
+    window.ethereum.on("chainChanged", handleChainChanged);
 
     return () => {
-      window.ethereum?.removeListener("accountsChanged", handleAccountsChanged)
-      window.ethereum?.removeListener("chainChanged", handleChainChanged)
-    }
-  }, [account, disconnect])
-
-  // Auto-connect if previously connected
-  useEffect(() => {
-    const autoConnect = async () => {
-      if (typeof window.ethereum !== "undefined") {
-        try {
-          const accounts = await window.ethereum.request({
-            method: "eth_accounts",
-          })
-
-          if (accounts && accounts.length > 0) {
-            await connect()
-          }
-        } catch (err) {
-          console.error("[v0] Auto-connect error:", err)
-        }
+      if (window.ethereum.removeListener) {
+        window.ethereum.removeListener(
+          "accountsChanged",
+          handleAccountsChanged
+        );
+        window.ethereum.removeListener("chainChanged", handleChainChanged);
       }
-    }
-
-    autoConnect()
-  }, [connect])
+    };
+  }, [connect, disconnect]);
 
   return {
-    provider,
-    signer,
-    account,
-    chainId,
-    isConnected,
+    ...wallet,
     error,
+    isMetaMaskInstalled: isMetaMaskInstalled(),
     connect,
     disconnect,
     switchNetwork,
-  }
+    signMessage,
+  };
 }

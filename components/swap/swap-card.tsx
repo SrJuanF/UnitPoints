@@ -94,20 +94,20 @@ export function SwapCard() {
   };
 
   return (
-    <Card className="swap-card-dark p-6 md:p-8 shadow-2xl border border-white/10">
+    <Card className="p-6 md:p-8">
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-primary via-secondary to-accent flex items-center justify-center shadow-inner">
             <Zap className="h-5 w-5 text-background" />
           </div>
-          <h2 className="font-display font-semibold text-xl md:text-2xl text-white tracking-tight">
+          <h2 className="font-display font-semibold text-xl md:text-2xl text-foreground tracking-tight">
             Instant Swap
           </h2>
         </div>
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-lg hover:bg-white/10 text-white/70 hover:text-white"
+          className="rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground"
         >
           <Settings className="h-5 w-5" />
         </Button>
@@ -116,7 +116,7 @@ export function SwapCard() {
       <div className="space-y-2">
         {/* From Token */}
         <div className="space-y-3">
-          <label className="text-xs uppercase tracking-wide text-white/50 font-medium">
+          <label className="text-xs uppercase tracking-wide text-muted-foreground font-medium">
             You Pay
           </label>
           <div className="swap-input-field rounded-xl p-4 focus-within:ring-1 focus-within:ring-swap-highlight/60">
@@ -127,9 +127,9 @@ export function SwapCard() {
                   placeholder="0.00"
                   value={fromAmount}
                   onChange={(e) => handleFromAmountChange(e.target.value)}
-                  className="border-0 bg-transparent text-3xl font-semibold p-0 h-auto focus-visible:ring-0 text-white placeholder:text-white/30"
+                  className="border-0 bg-transparent text-3xl font-semibold p-0 h-auto focus-visible:ring-0 text-foreground placeholder:text-muted-foreground"
                 />
-                <p className="text-xs text-white/40 mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   Balance: 100.00 {fromToken}
                 </p>
               </div>
@@ -143,7 +143,7 @@ export function SwapCard() {
                 >
                   {fromToken === "PAS" ? "P" : "U"}
                 </div>
-                <span className="font-semibold text-white tracking-wide">
+                <span className="font-semibold text-foreground tracking-wide">
                   {fromToken}
                 </span>
               </div>
@@ -158,10 +158,10 @@ export function SwapCard() {
             disabled={isFlipping}
             variant="outline"
             size="icon"
-            className="rounded-full h-12 w-12 bg-black/60 backdrop-blur-sm border border-white/15 hover:bg-black/50 hover:border-primary/60 shadow-lg transition-colors"
+            className="rounded-full h-12 w-12 bg-background/80 backdrop-blur-sm border hover:bg-muted shadow-lg transition-colors"
           >
             <ArrowDownUp
-              className={`h-5 w-5 text-white/80 ${
+              className={`h-5 w-5 text-foreground ${
                 isFlipping ? "animate-spin" : ""
               }`}
             />
@@ -170,10 +170,10 @@ export function SwapCard() {
 
         {/* To Token */}
         <div className="space-y-3">
-          <label className="text-xs uppercase tracking-wide text-white/50 font-medium">
+          <label className="text-xs uppercase tracking-wide text-muted-foreground font-medium">
             You Receive
           </label>
-          <div className="swap-input-field rounded-xl p-4 focus-within:ring-1 focus-within:ring-swap-highlight/60">
+          <div className="bg-muted rounded-xl p-4">
             <div className="flex items-center gap-4">
               <div className="flex-1">
                 <Input
@@ -181,13 +181,13 @@ export function SwapCard() {
                   placeholder="0.00"
                   value={toAmount}
                   readOnly
-                  className="border-0 bg-transparent text-3xl font-semibold p-0 h-auto focus-visible:ring-0 text-white placeholder:text-white/30"
+                  className="border-0 bg-transparent text-3xl font-semibold p-0 h-auto focus-visible:ring-0 text-foreground placeholder:text-muted-foreground"
                 />
-                <p className="text-xs text-white/40 mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   Balance: 50.00 {toToken}
                 </p>
               </div>
-              <div className="swap-token-badge flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-sm">
+              <div className="bg-background border border-border flex items-center gap-2 px-4 py-2.5 rounded-xl">
                 <div
                   className={`h-9 w-9 rounded-full flex items-center justify-center font-bold text-lg ${
                     toToken === "PAS"
@@ -197,7 +197,7 @@ export function SwapCard() {
                 >
                   {toToken === "PAS" ? "P" : "U"}
                 </div>
-                <span className="font-semibold text-white tracking-wide">
+                <span className="font-semibold text-foreground tracking-wide">
                   {toToken}
                 </span>
               </div>
@@ -207,10 +207,10 @@ export function SwapCard() {
 
         {/* Swap Details */}
         {fromAmount && toAmount && (
-          <div className="mt-6 p-4 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 space-y-3">
+          <div className="mt-6 p-4 rounded-xl bg-muted space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-white/60">Exchange Rate</span>
-              <span className="font-semibold text-white">
+              <span className="text-muted-foreground">Exchange Rate</span>
+              <span className="font-semibold text-foreground">
                 1 {fromToken} ={" "}
                 {fromToken === "PAS"
                   ? exchangeRate
@@ -219,18 +219,18 @@ export function SwapCard() {
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-white/60">Network Fee (0.3%)</span>
-              <span className="font-semibold text-white">
+              <span className="text-muted-foreground">Network Fee (0.3%)</span>
+              <span className="font-semibold text-foreground">
                 {(Number.parseFloat(fromAmount) * fee).toFixed(6)} {fromToken}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-white/60">Slippage Tolerance</span>
-              <span className="font-semibold text-white">{slippage}%</span>
+              <span className="text-muted-foreground">Slippage Tolerance</span>
+              <span className="font-semibold text-foreground">{slippage}%</span>
             </div>
-            <div className="h-px bg-white/10 my-2" />
+            <div className="h-px bg-border my-2" />
             <div className="flex items-center justify-between text-sm">
-              <span className="text-white/60">Minimum Received</span>
+              <span className="text-muted-foreground">Minimum Received</span>
               <span className="font-bold text-primary">
                 {(Number.parseFloat(toAmount) * (1 - slippage / 100)).toFixed(
                   6
@@ -263,9 +263,9 @@ export function SwapCard() {
         </Button>
 
         {/* Info */}
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 mt-4">
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-muted mt-4">
           <Info className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-          <p className="text-xs text-white/70 leading-relaxed">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             Swaps execute instantly on the Polkadot Asset Hub. Ensure you hold a
             small PAS balance to cover gas.
           </p>

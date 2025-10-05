@@ -39,16 +39,13 @@ export function SwapStats() {
       {stats.map((stat) => {
         const Icon = stat.icon;
         return (
-          <div
-            key={stat.label}
-            className="swap-card-dark p-4 rounded-xl shadow-lg hover:shadow-xl transition-shadow border border-white/10"
-          >
+          <div key={stat.label} className="p-4 rounded-xl">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center">
                   <Icon className="h-4 w-4 text-primary" />
                 </div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-white/50">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                   {stat.label}
                 </p>
               </div>
@@ -62,7 +59,9 @@ export function SwapStats() {
                 {stat.change}
               </span>
             </div>
-            <p className="text-xl font-semibold text-white">{stat.value}</p>
+            <p className="text-xl font-semibold text-foreground">
+              {stat.value}
+            </p>
           </div>
         );
       })}

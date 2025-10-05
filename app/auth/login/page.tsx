@@ -1,13 +1,9 @@
 "use client";
 
-import type React from "react";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -16,116 +12,89 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth, useWallet, useUserRegistry, useToast } from "@/hooks";
+import { useAuth, useWallet, useToast } from "@/hooks";
 import { Navbar } from "@/components/navbar";
-import { Mail, Wallet, ArrowRight } from "lucide-react";
-import { signAuthMessage } from "@/lib/web3-utils";
+import { Wallet } from "lucide-react";
+import { HybridAuthService } from "@/lib/hybrid-auth-service";
+import { CONTRACT_ADDRESSES } from "@/lib/constants";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Mail, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
-  const { connect, isConnected } = useWallet();
-  const { isRegistered, getUserProfile } = useUserRegistry();
+  const auth = useAuth();
+  const wallet = useWallet();
   const { toast } = useToast();
 
+  const [loading, setLoading] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    // Simulate OAuth login
-    setTimeout(() => {
-      login({
-        id: Math.random().toString(36).substr(2, 9),
-        email,
-        name: email.split("@")[0],
-        role: "user",
-      });
-      toast({
-        title: "Login successful",
-        description: "Welcome back to UnitPoints!",
-      });
-      router.push("/dashboard");
-      setLoading(false);
-    }, 1000);
-  };
+  // Initialize the hybrid auth service
+  const [authService] = useState(
+    () =>
+      new HybridAuthService(
+        "http://localhost:3001", // Backend API base URL
+        {
+          auth: CONTRACT_ADDRESSES.AUTH,
+          userRegistry: CONTRACT_ADDRESSES.USER_REGISTRY,
+        }
+      )
+  );
 
   const handleWeb3Login = async () => {
     setLoading(true);
     try {
       console.log("[v0] Starting Web3 login...");
 
-      const walletConnection = await connect();
+      // Connect to MetaMask
+      const walletConnection = await wallet.connect();
 
-      if (walletConnection.error) {
-        toast({
-          title: "Connection failed",
-          description: walletConnection.error,
-          variant: "destructive",
-        });
-        setLoading(false);
-        return;
-      }
-
-      if (!walletConnection.account || !walletConnection.signer) {
+      if (
+        !walletConnection ||
+        !walletConnection.address ||
+        !walletConnection.provider
+      ) {
         throw new Error("Failed to connect wallet. Please try again.");
       }
 
-      const { account, signer } = walletConnection;
-      console.log("[v0] Wallet connected:", account);
+      // Use HybridAuthService for MetaMask login
+      const result = await authService.loginWithMetaMask();
 
-      // Step 2: Check if user is registered
-      console.log("[v0] Checking registration status...");
-      const registered = await isRegistered(account);
-      console.log("[v0] User registered:", registered);
+      if (result.success && result.user) {
+        // Successfully logged in
+        auth.loginWithMetaMask(result.user);
 
-      if (!registered) {
         toast({
-          title: "Account not found",
-          description: "Please sign up first to create an account",
-          variant: "destructive",
+          title: "Login successful",
+          description: `Welcome back, ${result.user.name}!`,
         });
-        setLoading(false);
-        router.push("/auth/signup");
-        return;
+
+        // Redirect based on role
+        if (result.user.role === "company") {
+          router.push("/company/dashboard");
+        } else {
+          router.push("/dashboard");
+        }
+      } else if (result.needsRegistration) {
+        // New wallet - needs registration
+        auth.setTempWalletAddress(walletConnection.address);
+
+        toast({
+          title: "Registration required",
+          description:
+            "This wallet is not registered. Please complete your registration.",
+        });
+
+        // Redirect to a registration form or show modal
+        router.push("/auth/register-wallet");
+      } else {
+        throw new Error(result.error || "Login failed");
       }
-
-      // Step 3: Get user info from contract
-      console.log("[v0] Fetching user info...");
-      const userInfo = await getUserProfile(account);
-      console.log("[v0] User profile:", userInfo);
-
-      // Step 4: Sign authentication message
-      console.log("[v0] Requesting signature...");
-      const signature = await signAuthMessage(signer, account);
-      console.log("[v0] Message signed successfully");
-
-      // Step 5: Login with user data
-      if (!userInfo) {
-        throw new Error("User profile not found");
-      }
-
-      login({
-        id: account,
-        walletAddress: account,
-        name: userInfo.name,
-        role: userInfo.role ?? "user",
-        email: userInfo.email ?? "",
-      });
-
-      toast({
-        title: "Login successful",
-        description: `Welcome back, ${userInfo.name}!`,
-      });
-
-      // Redirect based on role
-      router.push(
-        userInfo.role === "company" ? "/company/dashboard" : "/dashboard"
-      );
     } catch (error: any) {
       console.error("[v0] Web3 login error:", error);
       toast({
@@ -138,8 +107,45 @@ export default function LoginPage() {
     }
   };
 
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailLoading(true);
+
+    try {
+      const result = await authService.loginWithEmail(email, password);
+
+      if (result.success && result.user) {
+        // Successfully logged in - TODO: Update auth hook to handle UserProfile type
+        toast({
+          title: "Login successful",
+          description: `Welcome back, ${
+            result.user.name || result.user.email
+          }!`,
+        });
+
+        // Redirect based on role
+        if (result.user.role === "company") {
+          router.push("/company/dashboard");
+        } else {
+          router.push("/dashboard");
+        }
+      } else {
+        throw new Error(result.error || "Login failed");
+      }
+    } catch (error: any) {
+      toast({
+        title: "Login failed",
+        description:
+          error.message || "Please check your credentials and try again",
+        variant: "destructive",
+      });
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <Navbar />
       <div className="container mx-auto px-4 pt-32 pb-16">
         <div className="max-w-md mx-auto">
@@ -148,32 +154,56 @@ export default function LoginPage() {
               Welcome Back
             </h1>
             <p className="text-muted-foreground">
-              Login to continue earning UPT tokens
+              Sign in to your UnitPoints account
             </p>
           </div>
 
-          <Tabs defaultValue="email" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="email">
-                <Mail className="h-4 w-4 mr-2" />
-                Email
-              </TabsTrigger>
-              <TabsTrigger value="web3">
-                <Wallet className="h-4 w-4 mr-2" />
-                Web3
-              </TabsTrigger>
-            </TabsList>
+          <Card>
+            <CardHeader className="space-y-1 pb-4">
+              <CardTitle className="text-center">Sign In</CardTitle>
+              <CardDescription className="text-center">
+                Choose your preferred sign-in method
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5 pt-2">
+              <Tabs defaultValue="metamask" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="metamask">MetaMask</TabsTrigger>
+                  <TabsTrigger value="email">Email</TabsTrigger>
+                </TabsList>
 
-            <TabsContent value="email">
-              <Card>
-                <CardHeader className="space-y-1 pb-4">
-                  <CardTitle>Email Login</CardTitle>
-                  <CardDescription>
-                    Login with your email and password
-                  </CardDescription>
-                </CardHeader>
-                <form onSubmit={handleEmailLogin}>
-                  <CardContent className="space-y-5 pt-2">
+                <TabsContent value="metamask" className="space-y-4 mt-6">
+                  <div className="text-center">
+                    <div className="mx-auto w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center mb-4">
+                      <Wallet className="h-8 w-8 text-white" />
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Connect with your MetaMask wallet for instant access
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={handleWeb3Login}
+                    className="w-full h-12 text-lg"
+                    disabled={loading || !wallet.isMetaMaskInstalled}
+                  >
+                    <Wallet className="mr-2 h-5 w-5" />
+                    {loading ? "Connecting..." : "Connect MetaMask"}
+                  </Button>
+
+                  {!wallet.isMetaMaskInstalled && (
+                    <p className="text-red-500 text-sm text-center">
+                      MetaMask not installed. Please install MetaMask extension.
+                    </p>
+                  )}
+
+                  <p className="text-xs text-muted-foreground text-center">
+                    Make sure you're connected to Polkadot Asset Hub Testnet
+                  </p>
+                </TabsContent>
+
+                <TabsContent value="email" className="space-y-4 mt-6">
+                  <form onSubmit={handleEmailLogin} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="email">Email</Label>
                       <Input
@@ -183,81 +213,72 @@ export default function LoginPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
-                        className="h-11"
+                        className="h-10"
                       />
                     </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="password">Password</Label>
-                      <Input
-                        id="password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        className="h-11"
-                      />
+                      <div className="relative">
+                        <Input
+                          id="password"
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Your password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          required
+                          className="h-10 pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4 text-muted-foreground" />
+                          ) : (
+                            <Eye className="h-4 w-4 text-muted-foreground" />
+                          )}
+                        </Button>
+                      </div>
                     </div>
-                  </CardContent>
-                  <CardFooter className="flex flex-col gap-4 pt-6">
+
                     <Button
                       type="submit"
                       className="w-full h-11"
-                      disabled={loading}
+                      disabled={emailLoading}
                     >
-                      {loading ? "Logging in..." : "Login"}
-                      <ArrowRight className="ml-2 h-4 w-4" />
+                      <Mail className="mr-2 h-4 w-4" />
+                      {emailLoading ? "Signing in..." : "Sign In with Email"}
                     </Button>
-                    <p className="text-sm text-muted-foreground text-center">
-                      {"Don't have an account? "}
-                      <Link
-                        href="/auth/signup"
-                        className="text-primary hover:underline font-medium"
-                      >
-                        Sign up
-                      </Link>
-                    </p>
-                  </CardFooter>
-                </form>
-              </Card>
-            </TabsContent>
+                  </form>
 
-            <TabsContent value="web3">
-              <Card>
-                <CardHeader className="space-y-1 pb-4">
-                  <CardTitle>Web3 Login</CardTitle>
-                  <CardDescription>
-                    Connect your MetaMask wallet to login
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="py-8">
-                  <div className="text-center space-y-6">
-                    <Wallet className="h-16 w-16 mx-auto text-primary" />
-                    <p className="text-sm text-muted-foreground px-4">
-                      Connect your wallet and sign a message to authenticate
-                    </p>
-                    <Button
-                      onClick={handleWeb3Login}
-                      disabled={loading}
-                      size="lg"
-                      className="w-full h-11"
+                  <div className="text-center">
+                    <Link
+                      href="/auth/forgot-password"
+                      className="text-sm text-primary hover:underline"
                     >
-                      {loading
-                        ? "Connecting..."
-                        : isConnected
-                        ? "Sign Message to Login"
-                        : "Connect MetaMask"}
-                    </Button>
+                      Forgot your password?
+                    </Link>
                   </div>
-                </CardContent>
-                <CardFooter className="pt-4">
-                  <p className="text-xs text-muted-foreground text-center w-full">
-                    Make sure you're connected to Polkadot Asset Hub Testnet
-                  </p>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-          </Tabs>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+            <CardFooter className="flex flex-col gap-4 pt-6">
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground mb-3">
+                  Don't have an account?
+                </p>
+                <Link href="/auth/signup">
+                  <Button variant="outline" className="w-full h-11">
+                    Create Account with Email
+                  </Button>
+                </Link>
+              </div>
+            </CardFooter>
+          </Card>
         </div>
       </div>
     </main>

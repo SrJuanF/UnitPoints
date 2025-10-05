@@ -60,11 +60,19 @@ export function Navbar() {
   }, [lastScrollY]);
 
   const getNavItems = () => {
+    // If user is on company onboarding, restrict navigation
+    const isOnCompanyOnboarding = pathname === "/company/onboarding";
+
     const baseItems = [
       { href: "/", label: t("home"), icon: Coins },
       { href: "/about", label: t("about"), icon: Users },
       { href: "/glossary", label: t("glossary"), icon: BookOpen },
     ];
+
+    // During company onboarding, only allow logout - no navigation
+    if (isOnCompanyOnboarding) {
+      return [];
+    }
 
     if (isAuthenticated && user && user.role === "user") {
       return [
@@ -92,6 +100,7 @@ export function Navbar() {
   };
 
   const navItems = getNavItems();
+  const isOnCompanyOnboarding = pathname === "/company/onboarding";
 
   return (
     <nav
@@ -165,10 +174,12 @@ export function Navbar() {
                   className="w-56 glass-surface-strong border-primary/20"
                 >
                   <DropdownMenuLabel className="text-glow">
-                    {t("myAccount")}
+                    {isOnCompanyOnboarding
+                      ? "Complete Onboarding"
+                      : t("myAccount")}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  {user.role !== "company" && (
+                  {!isOnCompanyOnboarding && user.role !== "company" && (
                     <DropdownMenuItem
                       asChild
                       className="hover:bg-primary/10 hover:text-primary transition-colors"
@@ -179,7 +190,7 @@ export function Navbar() {
                       </Link>
                     </DropdownMenuItem>
                   )}
-                  {user.role === "company" && (
+                  {!isOnCompanyOnboarding && user.role === "company" && (
                     <>
                       <DropdownMenuItem
                         asChild
@@ -200,6 +211,15 @@ export function Navbar() {
                         </Link>
                       </DropdownMenuItem>
                     </>
+                  )}
+                  {isOnCompanyOnboarding && (
+                    <DropdownMenuItem
+                      disabled
+                      className="text-muted-foreground"
+                    >
+                      <Building2 className="mr-2 h-4 w-4" />
+                      Navigation disabled during onboarding
+                    </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem

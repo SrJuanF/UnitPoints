@@ -50,8 +50,8 @@ const recentSwaps = [
 
 export function RecentSwaps() {
   return (
-    <Card className="swap-card-dark p-6 shadow-lg border border-white/10">
-      <h3 className="font-display font-semibold text-lg md:text-xl mb-5 text-white tracking-tight">
+    <Card className="p-6">
+      <h3 className="font-display font-semibold text-lg md:text-xl mb-5 text-foreground tracking-tight">
         Recent Swaps
       </h3>
       <ScrollArea className="h-[300px]">
@@ -59,14 +59,14 @@ export function RecentSwaps() {
           {recentSwaps.map((swap) => (
             <div
               key={swap.id}
-              className="p-3 rounded-lg bg-black/30 hover:bg-black/40 backdrop-blur-sm border border-white/10 transition-colors"
+              className="p-3 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-foreground">
                     {swap.fromAmount} {swap.from}
                   </span>
-                  <ArrowRight className="h-3 w-3 text-white/30" />
+                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
                   <span className="font-semibold text-primary">
                     {swap.toAmount} {swap.to}
                   </span>

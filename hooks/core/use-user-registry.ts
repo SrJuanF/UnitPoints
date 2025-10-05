@@ -1,158 +1,284 @@
-"use client"
+// Corrected user registry hook matching your smart contracts
+"use client";
 
-import { useState, useCallback } from "react"
-import { ethers } from "ethers"
-import { useWallet } from "./use-wallet"
-import UserRegistryABI from "@/contracts/UserRegistry.json"
-import { CONTRACT_ADDRESSES } from "@/lib/constants"
+import { useState, useCallback } from "react";
+import { ethers } from "ethers";
 
-export type UserRole = "user" | "company"
-
-export interface UserProfile {
-  isRegistered: boolean
-  role: UserRole
-  name: string
-  email: string
-  registeredAt: number
+// Contract ABIs - you'll need to import these from your generated typechain types
+interface AuthContract {
+  hasRole(account: string, role: number): Promise<boolean>;
+  grantRole(account: string, role: number): Promise<any>;
+  isAdmin(account: string): Promise<boolean>;
+  isCompany(account: string): Promise<boolean>;
+  isUser(account: string): Promise<boolean>;
+  ADMIN_ROLE(): Promise<number>;
+  COMPANY_ROLE(): Promise<number>;
+  USER_ROLE(): Promise<number>;
 }
 
-export function useUserRegistry() {
-  const { provider, signer } = useWallet()
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+interface UserRegistryContract {
+  users(address: string): Promise<{
+    name: string;
+    email: string;
+    registeredAt: bigint;
+    exists: boolean;
+  }>;
+  companies(address: string): Promise<{
+    name: string;
+    description: string;
+    registeredAt: bigint;
+    exists: boolean;
+  }>;
+  isRegisteredUser(address: string): Promise<boolean>;
+  isRegisteredCompany(address: string): Promise<boolean>;
+  registerUser(name: string, email: string): Promise<any>;
+  registerCompany(name: string, description: string): Promise<any>;
+}
 
-  const getContract = useCallback(
-    (needsSigner = false) => {
-      if (!provider) return null
-      const signerOrProvider = needsSigner && signer ? signer : provider
-      return new ethers.Contract(CONTRACT_ADDRESSES.USER_REGISTRY, UserRegistryABI.abi, signerOrProvider)
+export interface UserProfile {
+  name: string;
+  email: string;
+  registeredAt: number;
+  exists: boolean;
+  role: "user" | "company" | "admin" | null;
+}
+
+export interface WalletInfo {
+  provider: ethers.BrowserProvider | null;
+  signer: ethers.JsonRpcSigner | null;
+  address: string | null;
+}
+
+export function useUserRegistry(
+  wallet: WalletInfo,
+  contractAddresses: { auth: string; userRegistry: string }
+) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Get Auth contract instance
+  const getAuthContract = useCallback(
+    (needsSigner = false): AuthContract | null => {
+      if (!wallet.provider) return null;
+      const signerOrProvider =
+        needsSigner && wallet.signer ? wallet.signer : wallet.provider;
+
+      // You'll need to import the actual ABI from typechain
+      return new ethers.Contract(
+        contractAddresses.auth,
+        [], // Replace with AuthABI from typechain
+        signerOrProvider
+      ) as unknown as AuthContract;
     },
-    [provider, signer],
-  )
+    [wallet.provider, wallet.signer, contractAddresses.auth]
+  );
 
-  const isRegistered = useCallback(
+  // Get UserRegistry contract instance
+  const getUserRegistryContract = useCallback(
+    (needsSigner = false): UserRegistryContract | null => {
+      if (!wallet.provider) return null;
+      const signerOrProvider =
+        needsSigner && wallet.signer ? wallet.signer : wallet.provider;
+
+      // You'll need to import the actual ABI from typechain
+      return new ethers.Contract(
+        contractAddresses.userRegistry,
+        [], // Replace with UserRegistryABI from typechain
+        signerOrProvider
+      ) as unknown as UserRegistryContract;
+    },
+    [wallet.provider, wallet.signer, contractAddresses.userRegistry]
+  );
+
+  // Check if address is registered as user
+  const isRegisteredUser = useCallback(
     async (address: string): Promise<boolean> => {
-      const contract = getContract()
-      if (!contract) return false
+      const contract = getUserRegistryContract();
+      if (!contract) return false;
 
       try {
-        return await contract.isRegistered(address)
+        return await contract.isRegisteredUser(address);
       } catch (err: any) {
-        console.error("[v0] Error checking registration:", err)
-        return false
+        console.error("Error checking user registration:", err);
+        return false;
       }
     },
-    [getContract],
-  )
+    [getUserRegistryContract]
+  );
 
+  // Check if address is registered as company
+  const isRegisteredCompany = useCallback(
+    async (address: string): Promise<boolean> => {
+      const contract = getUserRegistryContract();
+      if (!contract) return false;
+
+      try {
+        return await contract.isRegisteredCompany(address);
+      } catch (err: any) {
+        console.error("Error checking company registration:", err);
+        return false;
+      }
+    },
+    [getUserRegistryContract]
+  );
+
+  // Get user role from Auth contract
+  const getUserRole = useCallback(
+    async (address: string): Promise<"admin" | "company" | "user" | null> => {
+      const authContract = getAuthContract();
+      if (!authContract) return null;
+
+      try {
+        if (await authContract.isAdmin(address)) return "admin";
+        if (await authContract.isCompany(address)) return "company";
+        if (await authContract.isUser(address)) return "user";
+        return null;
+      } catch (err: any) {
+        console.error("Error checking user role:", err);
+        return null;
+      }
+    },
+    [getAuthContract]
+  );
+
+  // Get complete user profile
   const getUserProfile = useCallback(
     async (address: string): Promise<UserProfile | null> => {
-      const contract = getContract()
-      if (!contract) return null
+      const userRegistryContract = getUserRegistryContract();
+      if (!userRegistryContract) return null;
 
       try {
-        const profile = await contract.users(address)
-        return {
-          isRegistered: profile.isRegistered,
-          role: profile.role === 0 ? "user" : "company",
-          name: profile.name,
-          email: profile.email,
-          registeredAt: Number(profile.registeredAt),
+        // Check if it's a user or company
+        const isUser = await userRegistryContract.isRegisteredUser(address);
+        const isCompany = await userRegistryContract.isRegisteredCompany(
+          address
+        );
+
+        if (!isUser && !isCompany) return null;
+
+        let profile: UserProfile;
+
+        if (isUser) {
+          const userData = await userRegistryContract.users(address);
+          const role = await getUserRole(address);
+
+          profile = {
+            name: userData.name,
+            email: userData.email,
+            registeredAt: Number(userData.registeredAt),
+            exists: userData.exists,
+            role: role,
+          };
+        } else {
+          const companyData = await userRegistryContract.companies(address);
+          const role = await getUserRole(address);
+
+          profile = {
+            name: companyData.name,
+            email: "", // Companies might not have email in your current contract
+            registeredAt: Number(companyData.registeredAt),
+            exists: companyData.exists,
+            role: role,
+          };
         }
+
+        return profile;
       } catch (err: any) {
-        console.error("[v0] Error fetching profile:", err)
-        return null
+        console.error("Error fetching profile:", err);
+        return null;
       }
     },
-    [getContract],
-  )
+    [getUserRegistryContract, getUserRole]
+  );
 
+  // Register new user (MetaMask flow)
   const registerUser = useCallback(
-    async (name: string, email: string, role: UserRole) => {
-      const contract = getContract(true)
-      if (!contract) throw new Error("Contract not available")
-
-      setLoading(true)
-      setError(null)
-
-      try {
-        const roleValue = role === "user" ? 0 : 1
-
-        // Estimate gas
-        const gasEstimate = await contract.registerUser.estimateGas(name, email, roleValue)
-        console.log("[v0] Gas estimate for registerUser:", gasEstimate.toString())
-
-        // Send transaction
-        const tx = await contract.registerUser(name, email, roleValue, {
-          gasLimit: (gasEstimate * 120n) / 100n,
-        })
-
-        console.log("[v0] Register transaction sent:", tx.hash)
-
-        const receipt = await tx.wait()
-        console.log("[v0] User registered in block:", receipt.blockNumber)
-
-        return {
-          hash: tx.hash,
-          blockNumber: receipt.blockNumber,
-        }
-      } catch (err: any) {
-        const errorMessage = err.reason || err.message || "Registration failed"
-        setError(errorMessage)
-        console.error("[v0] Registration error:", err)
-        throw new Error(errorMessage)
-      } finally {
-        setLoading(false)
-      }
-    },
-    [getContract],
-  )
-
-  const updateProfile = useCallback(
     async (name: string, email: string) => {
-      const contract = getContract(true)
-      if (!contract) throw new Error("Contract not available")
+      const contract = getUserRegistryContract(true);
+      if (!contract || !wallet.signer)
+        throw new Error("Contract or signer not available");
 
-      setLoading(true)
-      setError(null)
+      setLoading(true);
+      setError(null);
 
       try {
         // Estimate gas
-        const gasEstimate = await contract.updateProfile.estimateGas(name, email)
-        console.log("[v0] Gas estimate for updateProfile:", gasEstimate.toString())
+        const gasEstimate = await contract.registerUser.estimateGas(
+          name,
+          email
+        );
+        console.log("Gas estimate for registerUser:", gasEstimate.toString());
 
         // Send transaction
-        const tx = await contract.updateProfile(name, email, {
+        const tx = await contract.registerUser(name, email, {
           gasLimit: (gasEstimate * 120n) / 100n,
-        })
+        });
 
-        console.log("[v0] Update profile transaction sent:", tx.hash)
-
-        const receipt = await tx.wait()
-        console.log("[v0] Profile updated in block:", receipt.blockNumber)
+        console.log("Register transaction sent:", tx.hash);
+        const receipt = await tx.wait();
+        console.log("User registered in block:", receipt.blockNumber);
 
         return {
           hash: tx.hash,
           blockNumber: receipt.blockNumber,
-        }
+        };
       } catch (err: any) {
-        const errorMessage = err.reason || err.message || "Update failed"
-        setError(errorMessage)
-        console.error("[v0] Update profile error:", err)
-        throw new Error(errorMessage)
+        const errorMessage = err.reason || err.message || "Registration failed";
+        setError(errorMessage);
+        console.error("Registration error:", err);
+        throw new Error(errorMessage);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     },
-    [getContract],
-  )
+    [getUserRegistryContract, wallet.signer]
+  );
+
+  // Register new company
+  const registerCompany = useCallback(
+    async (name: string, description: string) => {
+      const contract = getUserRegistryContract(true);
+      if (!contract || !wallet.signer)
+        throw new Error("Contract or signer not available");
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const gasEstimate = await contract.registerCompany.estimateGas(
+          name,
+          description
+        );
+
+        const tx = await contract.registerCompany(name, description, {
+          gasLimit: (gasEstimate * 120n) / 100n,
+        });
+
+        const receipt = await tx.wait();
+        return {
+          hash: tx.hash,
+          blockNumber: receipt.blockNumber,
+        };
+      } catch (err: any) {
+        const errorMessage =
+          err.reason || err.message || "Company registration failed";
+        setError(errorMessage);
+        throw new Error(errorMessage);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getUserRegistryContract, wallet.signer]
+  );
 
   return {
     loading,
     error,
-    isRegistered,
+    isRegisteredUser,
+    isRegisteredCompany,
+    getUserRole,
     getUserProfile,
     registerUser,
-    updateProfile,
-  }
+    registerCompany,
+  };
 }
