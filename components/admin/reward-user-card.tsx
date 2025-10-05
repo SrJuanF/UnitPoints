@@ -1,29 +1,28 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Gift, Sparkles } from "lucide-react"
-import { useState } from "react"
-import { useAdmin } from "@/hooks/use-admin"
-import { useToast } from "@/hooks/use-toast"
-import { getExplorerUrl } from "@/lib/web3-utils"
+import type React from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Gift, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { useAdmin, useToast } from "@/hooks";
+import { getExplorerUrl } from "@/lib/web3-utils";
 
 export function RewardUserCard() {
-  const [address, setAddress] = useState("")
-  const [amount, setAmount] = useState("")
-  const [reason, setReason] = useState("")
-  const { rewardUser, isLoading } = useAdmin()
-  const { toast } = useToast()
+  const [address, setAddress] = useState("");
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState("");
+  const { mint, loading } = useAdmin();
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
     try {
-      const result = await rewardUser(address, amount, reason)
+      const result = await mint(address, amount);
       toast({
         title: "Reward Successful!",
         description: (
@@ -41,18 +40,19 @@ export function RewardUserCard() {
             </a>
           </div>
         ),
-      })
-      setAddress("")
-      setAmount("")
-      setReason("")
+      });
+      setAddress("");
+      setAmount("");
+      setReason("");
     } catch (error) {
       toast({
         title: "Reward Failed",
-        description: "Failed to reward user. Please check your admin permissions.",
+        description:
+          "Failed to reward user. Please check your admin permissions.",
         variant: "destructive",
-      })
+      });
     }
-  }
+  };
 
   return (
     <Card className="p-6 bg-gradient-to-br from-accent/10 to-accent/5 border-accent/20">
@@ -99,13 +99,13 @@ export function RewardUserCard() {
 
         <Button
           type="submit"
-          disabled={isLoading}
+          disabled={loading}
           className="w-full gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
         >
           <Sparkles className="h-4 w-4" />
-          {isLoading ? "Rewarding..." : "Reward User"}
+          {loading ? "Rewarding..." : "Reward User"}
         </Button>
       </form>
     </Card>
-  )
+  );
 }

@@ -1,37 +1,40 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Inter, Space_Grotesk } from "next/font/google"
-import "./globals.css"
-import { Web3Provider } from "@/components/providers/web3-provider"
-import { Toaster } from "@/components/ui/toaster"
+import type React from "react";
+import type { Metadata } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
+import "./globals.css";
+import { Web3Provider } from "@/components/providers/web3-provider";
+import { MotionProvider } from "@/components/providers/motion-provider";
+import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-})
+});
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
-})
+});
 
 export const metadata: Metadata = {
   title: "UnitPoints - Earn. Play. Govern.",
   description: "A gamified reward platform on Polkadot Asset Hub",
-    generator: 'v0.app'
-}
+  generator: "v0.app",
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body className="font-sans antialiased">
-        <Web3Provider>{children}</Web3Provider>
-        <Toaster />
+        <MotionProvider>
+          <Web3Provider>{children}</Web3Provider>
+          <Toaster />
+        </MotionProvider>
       </body>
     </html>
-  )
+  );
 }

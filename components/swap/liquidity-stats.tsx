@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { Droplets, TrendingUp, DollarSign, Activity } from "lucide-react"
+import { Card } from "@/components/ui/card";
+import { Droplets, TrendingUp, DollarSign, Activity } from "lucide-react";
 
 const stats = [
   {
@@ -32,31 +32,42 @@ const stats = [
     color: "text-primary",
     change: "+3.8%",
   },
-]
+];
 
 export function LiquidityStats() {
   return (
-    <Card className="p-6">
-      <h3 className="font-display font-bold text-xl mb-4">Liquidity Pool</h3>
+    <Card className="swap-card-dark p-6 shadow-lg border border-white/10">
+      <h3 className="font-display font-semibold text-lg md:text-xl mb-5 text-white tracking-tight">
+        Liquidity Pool
+      </h3>
       <div className="space-y-4">
         {stats.map((stat) => {
-          const Icon = stat.icon
+          const Icon = stat.icon;
           return (
-            <div key={stat.label} className="flex items-center justify-between">
+            <div
+              key={stat.label}
+              className="flex items-center justify-between p-3 rounded-lg bg-black/30 hover:bg-black/40 backdrop-blur-sm border border-white/10 transition-colors"
+            >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                <div className="h-10 w-10 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center">
                   <Icon className={`h-5 w-5 ${stat.color}`} />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                  <p className="font-bold">{stat.value}</p>
+                  <p className="text-xs text-white/50 font-medium uppercase tracking-wide">
+                    {stat.label}
+                  </p>
+                  <p className="font-semibold text-white text-sm">
+                    {stat.value}
+                  </p>
                 </div>
               </div>
-              <span className="text-sm text-accent font-medium">{stat.change}</span>
+              <span className="text-xs px-2 py-1 rounded-md bg-green-400/10 text-green-400 font-medium">
+                {stat.change}
+              </span>
             </div>
-          )
+          );
         })}
       </div>
     </Card>
-  )
+  );
 }

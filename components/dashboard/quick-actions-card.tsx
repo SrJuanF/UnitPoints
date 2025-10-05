@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Vote, ArrowLeftRight, Gift, Zap } from "lucide-react"
+import { ArrowLeftRight, Users, Zap } from "lucide-react"
 import Link from "next/link"
 
 export function QuickActionsCard() {
@@ -15,21 +15,15 @@ export function QuickActionsCard() {
 
       <div className="space-y-2">
         <Button asChild className="w-full justify-start gap-2 bg-primary hover:bg-primary/90" size="lg">
-          <Link href="/dao">
-            <Vote className="h-5 w-5" />
-            Vote on Proposals
+          <Link href="/events">
+            <Users className="h-5 w-5" />
+            Browse Events
           </Link>
         </Button>
         <Button asChild variant="outline" className="w-full justify-start gap-2 bg-transparent" size="lg">
           <Link href="/swap">
             <ArrowLeftRight className="h-5 w-5" />
             Swap Tokens
-          </Link>
-        </Button>
-        <Button asChild variant="outline" className="w-full justify-start gap-2 bg-transparent" size="lg">
-          <Link href="/admin">
-            <Gift className="h-5 w-5" />
-            Admin Panel
           </Link>
         </Button>
       </div>

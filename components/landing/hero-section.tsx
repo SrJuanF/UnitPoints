@@ -1,156 +1,215 @@
-"use client"
+"use client";
 
-import { useEffect, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { ArrowRight, Sparkles } from "lucide-react"
-import Link from "next/link"
-import { useWeb3 } from "@/components/providers/web3-provider"
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Sparkles, Zap } from "lucide-react";
+import { ScrollIndicator } from "./scroll-indicator";
+import Link from "next/link";
+import { useAuth } from "@/hooks";
 
 export function HeroSection() {
-  const { connect, isConnected } = useWeb3()
-  const [scrollY, setScrollY] = useState(0)
-  const sectionRef = useRef<HTMLElement>(null)
+  const { user } = useAuth();
+  const [scrollY, setScrollY] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
       if (sectionRef.current) {
-        const rect = sectionRef.current.getBoundingClientRect()
-        const scrollProgress = Math.max(0, -rect.top / rect.height)
-        setScrollY(scrollProgress)
+        const rect = sectionRef.current.getBoundingClientRect();
+        const scrollProgress = Math.max(0, -rect.top / rect.height);
+        setScrollY(scrollProgress);
       }
-    }
+    };
 
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-primary/5"
+      className="relative min-h-[65vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-primary/5 pt-8 md:pt-6 pb-20"
     >
-      {/* Parallax Background Elements */}
+      {/* Enhanced Parallax Background Elements - Limited to upper portion */}
       <div className="absolute inset-0 overflow-hidden">
+        {/* Primary floating orb - positioned higher */}
         <div
-          className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-3xl animate-float"
+          className="absolute top-10 left-10 w-64 h-64 bg-primary/15 rounded-full blur-3xl animate-float opacity-50"
           style={{
-            transform: `translateY(${scrollY * 100}px)`,
+            transform: `translateY(${Math.min(scrollY * 80, 40)}px) rotate(${
+              scrollY * 360
+            }deg)`,
           }}
         />
+        {/* Secondary floating orb - limited movement */}
         <div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-float"
+          className="absolute top-16 right-10 w-72 h-72 bg-secondary/15 rounded-full blur-3xl animate-float opacity-40"
           style={{
-            transform: `translateY(${scrollY * -80}px)`,
+            transform: `translateY(${Math.min(scrollY * -60, 30)}px) rotate(${
+              scrollY * -180
+            }deg)`,
             animationDelay: "1s",
           }}
         />
+        {/* Accent floating orb - positioned higher */}
         <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/10 rounded-full blur-3xl"
+          className="absolute top-20 right-1/3 w-48 h-48 bg-accent/10 rounded-full blur-3xl animate-float opacity-30"
           style={{
-            transform: `translate(-50%, -50%) scale(${1 + scrollY * 0.5})`,
+            transform: `translateY(${Math.min(scrollY * 50, 25)}px) rotate(${
+              scrollY * 90
+            }deg)`,
+            animationDelay: "2s",
+          }}
+        />
+        {/* Central scaling orb - limited size and positioned higher */}
+        <div
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/8 rounded-full blur-3xl"
+          style={{
+            transform: `translate(-50%, -50%) scale(${
+              1 + scrollY * 0.2
+            }) rotate(${scrollY * 45}deg)`,
           }}
         />
       </div>
 
-      {/* Content */}
-      <div className="container relative z-10 px-4 py-32">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          {/* Badge */}
+      {/* Content - Compressed for scroll button space */}
+      <div className="container relative z-10 px-4 py-8 md:py-10">
+        <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-5">
+          {/* Enhanced Badge */}
           <div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-medium animate-pulse-glow"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-xs md:text-sm font-medium animate-pulse-glow glass-surface hover-lift"
             style={{
               opacity: 1 - scrollY * 0.5,
             }}
           >
-            <Sparkles className="h-4 w-4 text-primary" />
-            <span>Built on Polkadot Asset Hub</span>
+            <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+            <span className="text-glow">Built on Polkadot Asset Hub</span>
           </div>
 
-          {/* Main Heading */}
+          {/* Enhanced Main Heading - Reduced size */}
           <h1
-            className="font-display font-bold text-5xl md:text-7xl lg:text-8xl text-balance leading-tight"
+            className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-balance leading-[1.05] tracking-tight"
             style={{
               transform: `translateY(${scrollY * 50}px)`,
               opacity: 1 - scrollY * 0.8,
             }}
           >
-            Earn. Play.{" "}
-            <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+            <span
+              className="block animate-slide-in-up"
+              style={{ animationDelay: "0.1s" }}
+            >
+              Earn.
+            </span>
+            <span
+              className="block animate-slide-in-up"
+              style={{ animationDelay: "0.2s" }}
+            >
+              Play.
+            </span>
+            <span
+              className="block bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent animate-slide-in-up"
+              style={{ animationDelay: "0.3s" }}
+            >
               Govern.
             </span>
           </h1>
 
-          {/* Tagline */}
+          {/* Enhanced Tagline - Reduced size */}
           <p
-            className="text-xl md:text-2xl text-muted-foreground text-balance max-w-2xl mx-auto"
+            className="text-base md:text-lg text-muted-foreground text-balance max-w-2xl mx-auto animate-fade-in"
             style={{
               transform: `translateY(${scrollY * 30}px)`,
               opacity: 1 - scrollY * 0.8,
+              animationDelay: "0.4s",
             }}
           >
-            A gamified reward platform where you earn UnitPoints for community contributions and use them for DAO
-            governance.
+            A gamified reward platform where you earn UnitPoints for community
+            contributions and use them for DAO governance.
           </p>
 
-          {/* CTA Buttons */}
           <div
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6 animate-scale-in"
             style={{
               transform: `translateY(${scrollY * 20}px)`,
               opacity: 1 - scrollY * 0.8,
+              animationDelay: "0.5s",
             }}
           >
-            {isConnected ? (
-              <Button asChild size="lg" className="gap-2 text-lg px-8 py-6 bg-primary hover:bg-primary/90">
+            {user ? (
+              <Button
+                asChild
+                size="lg"
+                className="gap-3 text-lg px-10 py-7 bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 text-white shadow-2xl shadow-primary/50 transition-all duration-300 hover:shadow-3xl hover:shadow-primary/70 hover:scale-105 button-glow group"
+              >
                 <Link href="/dashboard">
+                  <Zap className="h-5 w-5 group-hover:animate-pulse" />
                   Go to Dashboard
-                  <ArrowRight className="h-5 w-5" />
+                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
             ) : (
               <Button
-                onClick={connect}
+                asChild
                 size="lg"
-                className="gap-2 text-lg px-8 py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="gap-3 text-lg px-10 py-7 bg-gradient-to-r from-primary via-secondary to-accent hover:opacity-90 text-white shadow-2xl shadow-primary/50 transition-all duration-300 hover:shadow-3xl hover:shadow-primary/70 hover:scale-105 button-glow group"
               >
-                Connect MetaMask
-                <ArrowRight className="h-5 w-5" />
+                <Link href="/auth/login">
+                  <Sparkles className="h-5 w-5 group-hover:animate-pulse" />
+                  Start Earning Now
+                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </Button>
             )}
-            <Button asChild size="lg" variant="outline" className="gap-2 text-lg px-8 py-6 bg-transparent">
-              <Link href="#learn-more">Learn More</Link>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="gap-3 text-lg px-9 py-6 glass-surface-strong border-primary/30 hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-105 hover-lift group"
+            >
+              <Link href="#learn-more">
+                Learn More
+                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
             </Button>
           </div>
 
-          {/* Stats */}
+          {/* Enhanced Stats - Compressed */}
           <div
-            className="grid grid-cols-3 gap-8 max-w-2xl mx-auto pt-12"
+            className="grid grid-cols-3 gap-4 max-w-2xl mx-auto pt-4 animate-fade-in"
             style={{
               opacity: 1 - scrollY * 0.8,
+              animationDelay: "0.6s",
             }}
           >
-            <div className="space-y-1">
-              <div className="text-3xl md:text-4xl font-display font-bold text-primary">1000+</div>
-              <div className="text-sm text-muted-foreground">Active Users</div>
+            <div className="space-y-1 text-center group hover-lift">
+              <div className="text-2xl md:text-3xl font-display font-bold text-primary text-glow group-hover:scale-110 transition-transform">
+                1000+
+              </div>
+              <div className="text-xs md:text-sm text-muted-foreground font-medium">
+                Active Users
+              </div>
             </div>
-            <div className="space-y-1">
-              <div className="text-3xl md:text-4xl font-display font-bold text-secondary">50K+</div>
-              <div className="text-sm text-muted-foreground">UPT Distributed</div>
+            <div className="space-y-1 text-center group hover-lift">
+              <div className="text-2xl md:text-3xl font-display font-bold text-secondary text-glow group-hover:scale-110 transition-transform">
+                50K+
+              </div>
+              <div className="text-xs md:text-sm text-muted-foreground font-medium">
+                UPT Distributed
+              </div>
             </div>
-            <div className="space-y-1">
-              <div className="text-3xl md:text-4xl font-display font-bold text-accent">24/7</div>
-              <div className="text-sm text-muted-foreground">Governance</div>
+            <div className="space-y-1 text-center group hover-lift">
+              <div className="text-2xl md:text-3xl font-display font-bold text-accent text-glow group-hover:scale-110 transition-transform">
+                24/7
+              </div>
+              <div className="text-xs md:text-sm text-muted-foreground font-medium">
+                Governance
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 border-2 border-primary rounded-full flex items-start justify-center p-2">
-          <div className="w-1 h-3 bg-primary rounded-full" />
-        </div>
-      </div>
+      <ScrollIndicator targetId="learn-more" />
     </section>
-  )
+  );
 }

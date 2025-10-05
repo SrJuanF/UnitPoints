@@ -1,14 +1,25 @@
-"use client"
+"use client";
 
 export function SwapHeader() {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="font-display font-bold text-4xl mb-2">
-          <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Token</span> Swap
+    <div className="text-center space-y-6 mb-12">
+      <div className="animate-fade-in">
+        <h1 className="font-display font-bold text-5xl md:text-6xl lg:text-7xl text-balance tracking-tight leading-tight">
+          <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+            Swap Tokens
+          </span>
         </h1>
-        <p className="text-muted-foreground text-lg">Exchange PAS and UPT tokens instantly with low fees</p>
+        <p
+          className="text-muted-foreground text-lg md:text-xl font-medium max-w-3xl mx-auto mt-6 leading-relaxed animate-slide-in-up"
+          style={{ animationDelay: "0.2s" }}
+        >
+          Exchange PAS and UPT instantly with low fees on Polkadot Asset Hub.
+          <br className="hidden md:block" />
+          <span className="text-primary font-semibold">
+            Fast, Secure, Decentralized.
+          </span>
+        </p>
       </div>
     </div>
-  )
+  );
 }

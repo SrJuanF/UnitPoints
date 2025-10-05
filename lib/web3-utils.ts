@@ -47,3 +47,18 @@ export function shortenAddress(address: string, chars = 4): string {
 export function getExplorerUrl(hash: string, type: "tx" | "address" = "tx"): string {
   return `${NETWORK_CONFIG.explorerUrl}/${type}/${hash}`
 }
+
+export async function signAuthMessage(signer: ethers.Signer, address: string): Promise<string> {
+  const message = `Sign this message to authenticate with UnitPoints.\n\nWallet: ${address}\nTimestamp: ${Date.now()}`
+  return await signer.signMessage(message)
+}
+
+export function verifySignature(message: string, signature: string, address: string): boolean {
+  try {
+    const recoveredAddress = ethers.verifyMessage(message, signature)
+    return recoveredAddress.toLowerCase() === address.toLowerCase()
+  } catch (error) {
+    console.error("Signature verification failed:", error)
+    return false
+  }
+}

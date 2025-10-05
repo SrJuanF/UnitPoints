@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { ArrowRight, ExternalLink } from "lucide-react"
-import { getExplorerUrl, shortenAddress } from "@/lib/web3-utils"
+import { Card } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { getExplorerUrl, shortenAddress } from "@/lib/web3-utils";
 
 const recentSwaps = [
   {
@@ -46,23 +46,28 @@ const recentSwaps = [
     time: "12 min ago",
     hash: "0xdef0...1234",
   },
-]
+];
 
 export function RecentSwaps() {
   return (
-    <Card className="p-6">
-      <h3 className="font-display font-bold text-xl mb-4">Recent Swaps</h3>
+    <Card className="swap-card-dark p-6 shadow-lg border border-white/10">
+      <h3 className="font-display font-semibold text-lg md:text-xl mb-5 text-white tracking-tight">
+        Recent Swaps
+      </h3>
       <ScrollArea className="h-[300px]">
         <div className="space-y-3">
           {recentSwaps.map((swap) => (
-            <div key={swap.id} className="p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors">
+            <div
+              key={swap.id}
+              className="p-3 rounded-lg bg-black/30 hover:bg-black/40 backdrop-blur-sm border border-white/10 transition-colors"
+            >
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-semibold text-white">
                     {swap.fromAmount} {swap.from}
                   </span>
-                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                  <span className="font-bold text-sm">
+                  <ArrowRight className="h-3 w-3 text-white/30" />
+                  <span className="font-semibold text-primary">
                     {swap.toAmount} {swap.to}
                   </span>
                 </div>
@@ -70,12 +75,12 @@ export function RecentSwaps() {
                   href={getExplorerUrl(swap.hash)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:text-primary/80"
+                  className="text-primary hover:text-primary/80 transition-colors"
                 >
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <div className="flex items-center justify-between text-[10px] text-white/45">
                 <span>{shortenAddress(swap.address)}</span>
                 <span>{swap.time}</span>
               </div>
@@ -84,5 +89,5 @@ export function RecentSwaps() {
         </div>
       </ScrollArea>
     </Card>
-  )
+  );
 }

@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { GlossaryCard } from "./glossary-card"
+import { GlossaryCard } from "./glossary-card";
 
 const terms = [
   {
@@ -115,28 +115,42 @@ const terms = [
     category: "Technical",
     icon: "🔥",
   },
-]
+];
 
 export function GlossaryGrid() {
-  const categories = Array.from(new Set(terms.map((t) => t.category)))
+  const categories = Array.from(new Set(terms.map((t) => t.category)));
 
   return (
-    <div className="space-y-12">
-      {categories.map((category) => (
-        <div key={category}>
-          <h2 className="font-display font-bold text-2xl mb-6 flex items-center gap-2">
-            <span className="h-1 w-8 bg-gradient-to-r from-primary to-secondary rounded-full" />
-            {category}
+    <div className="space-y-16">
+      {categories.map((category, categoryIndex) => (
+        <div
+          key={category}
+          className="animate-slide-in-up"
+          style={{ animationDelay: `${categoryIndex * 0.2}s` }}
+        >
+          <h2 className="font-display font-bold text-3xl md:text-4xl mb-8 flex items-center gap-3 text-glow">
+            <span className="h-2 w-12 bg-gradient-to-r from-primary via-secondary to-accent rounded-full shadow-lg shadow-primary/30" />
+            <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+              {category}
+            </span>
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {terms
               .filter((term) => term.category === category)
-              .map((term) => (
-                <GlossaryCard key={term.term} term={term} />
+              .map((term, termIndex) => (
+                <div
+                  key={term.term}
+                  className="animate-scale-in"
+                  style={{
+                    animationDelay: `${categoryIndex * 0.3 + termIndex * 0.1}s`,
+                  }}
+                >
+                  <GlossaryCard term={term} />
+                </div>
               ))}
           </div>
         </div>
       ))}
     </div>
-  )
+  );
 }

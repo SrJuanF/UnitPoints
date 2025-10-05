@@ -1,29 +1,28 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { AlertTriangle, Flame } from "lucide-react"
-import { useState } from "react"
-import { useAdmin } from "@/hooks/use-admin"
-import { useToast } from "@/hooks/use-toast"
-import { getExplorerUrl } from "@/lib/web3-utils"
+import type React from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { AlertTriangle, Flame } from "lucide-react";
+import { useState } from "react";
+import { useAdmin, useToast } from "@/hooks";
+import { getExplorerUrl } from "@/lib/web3-utils";
 
 export function PenalizeUserCard() {
-  const [address, setAddress] = useState("")
-  const [amount, setAmount] = useState("")
-  const [reason, setReason] = useState("")
-  const { penalizeUser, isLoading } = useAdmin()
-  const { toast } = useToast()
+  const [address, setAddress] = useState("");
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState("");
+  const { burn, loading } = useAdmin();
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
     try {
-      const result = await penalizeUser(address, amount, reason)
+      const result = await burn(address, amount);
       toast({
         title: "Penalty Applied",
         description: (
@@ -41,18 +40,19 @@ export function PenalizeUserCard() {
             </a>
           </div>
         ),
-      })
-      setAddress("")
-      setAmount("")
-      setReason("")
+      });
+      setAddress("");
+      setAmount("");
+      setReason("");
     } catch (error) {
       toast({
         title: "Penalty Failed",
-        description: "Failed to penalize user. Please check your admin permissions.",
+        description:
+          "Failed to penalize user. Please check your admin permissions.",
         variant: "destructive",
-      })
+      });
     }
-  }
+  };
 
   return (
     <Card className="p-6 bg-gradient-to-br from-destructive/10 to-destructive/5 border-destructive/20">
@@ -99,14 +99,14 @@ export function PenalizeUserCard() {
 
         <Button
           type="submit"
-          disabled={isLoading}
+          disabled={loading}
           variant="destructive"
           className="w-full gap-2 bg-destructive hover:bg-destructive/90"
         >
           <Flame className="h-4 w-4" />
-          {isLoading ? "Penalizing..." : "Penalize User"}
+          {loading ? "Penalizing..." : "Penalize User"}
         </Button>
       </form>
     </Card>
-  )
+  );
 }

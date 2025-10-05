@@ -1,74 +1,191 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { ConnectWalletButton } from "./connect-wallet-button"
-import { Menu } from "lucide-react"
-import { Button } from "./ui/button"
-import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks";
+import {
+  Coins,
+  LayoutDashboard,
+  ArrowLeftRight,
+  Users,
+  BookOpen,
+  LogIn,
+  LogOut,
+  User,
+  Building2,
+  Settings,
+  Calendar,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Navbar() {
-  const navLinks = [
-    { href: "/", label: "Home" },
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/dao", label: "DAO" },
-    { href: "/swap", label: "Swap" },
-    { href: "/admin", label: "Admin" },
-    { href: "/test", label: "Test" },
-    { href: "/about", label: "About" },
-    { href: "/glossary", label: "Glossary" },
-  ]
+  const pathname = usePathname();
+  const { user, isAuthenticated, logout } = useAuth();
+
+  const getNavItems = () => {
+    const baseItems = [
+      { href: "/", label: "Home", icon: Coins },
+      { href: "/swap", label: "Swap", icon: ArrowLeftRight },
+      { href: "/about", label: "About", icon: Users },
+      { href: "/glossary", label: "Glossary", icon: BookOpen },
+    ];
+
+    if (isAuthenticated && user && user.role !== "company") {
+      return [
+        baseItems[0],
+        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { href: "/events", label: "Events", icon: Calendar },
+        ...baseItems.slice(1),
+      ];
+    }
+
+    if (isAuthenticated && user?.role === "company") {
+      return [
+        baseItems[0],
+        { href: "/company/dashboard", label: "Company", icon: Building2 },
+        ...baseItems.slice(1),
+      ];
+    }
+
+    return [
+      baseItems[0],
+      { href: "/events", label: "Events", icon: Calendar },
+      ...baseItems.slice(1),
+    ];
+  };
+
+  const navItems = getNavItems();
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-lg">
+    <nav className="sticky top-0 z-50 w-full border-b border-border/50 glass-surface-strong shadow-lg shadow-black/5">
       <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center font-display font-bold text-lg">
-              UP
-            </div>
-            <span className="font-display font-bold text-xl">UnitPoints</span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-            <ConnectWalletButton />
-          </div>
-
-          {/* Mobile Navigation */}
-          <div className="md:hidden flex items-center gap-2">
-            <ConnectWalletButton />
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent>
-                <div className="flex flex-col gap-4 mt-8">
-                  {navLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="text-lg font-medium text-muted-foreground hover:text-foreground transition-colors"
+        <div className="flex h-18 items-center justify-between">
+          <div className="flex items-center gap-10">
+            <Link
+              href="/"
+              className="flex items-center gap-3 group transition-all duration-300 cursor-pointer"
+            >
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg shadow-primary/30 group-hover:shadow-xl group-hover:shadow-primary/50 transition-all duration-300 group-hover:scale-105">
+                <Coins className="h-6 w-6 text-white" />
+              </div>
+              <span className="font-display font-bold text-2xl group-hover:text-primary transition-colors duration-300">
+                UnitPoints
+              </span>
+            </Link>
+            <div className="hidden md:flex items-center gap-2">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                return (
+                  <Link key={item.href} href={item.href}>
+                    <Button
+                      variant={isActive ? "secondary" : "ghost"}
+                      size="sm"
+                      className={`gap-2 px-4 py-2 transition-all duration-300 hover:scale-102 cursor-pointer ${
+                        isActive
+                          ? "bg-primary/20 text-primary shadow-md shadow-primary/20 hover:bg-primary/25"
+                          : "hover:bg-primary/10 hover:text-primary"
+                      }`}
                     >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </SheetContent>
-            </Sheet>
+                      <Icon className={`h-4 w-4 ${isActive ? "" : ""}`} />
+                      {item.label}
+                    </Button>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
+
+          {isAuthenticated && user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="gap-3 px-4 py-2 glass-surface border-primary/30 hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-105"
+                >
+                  <User className="h-4 w-4" />
+                  {user.name ||
+                    user.email ||
+                    (user.walletAddress
+                      ? `${user.walletAddress.slice(
+                          0,
+                          6
+                        )}...${user.walletAddress.slice(-4)}`
+                      : "User")}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-56 glass-surface-strong border-primary/20"
+              >
+                <DropdownMenuLabel className="text-glow">
+                  My Account
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {user.role !== "company" && (
+                  <DropdownMenuItem
+                    asChild
+                    className="hover:bg-primary/10 hover:text-primary transition-colors"
+                  >
+                    <Link href="/dashboard">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {user.role === "company" && (
+                  <>
+                    <DropdownMenuItem
+                      asChild
+                      className="hover:bg-primary/10 hover:text-primary transition-colors"
+                    >
+                      <Link href="/company/dashboard">
+                        <Building2 className="mr-2 h-4 w-4" />
+                        Company Dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      asChild
+                      className="hover:bg-primary/10 hover:text-primary transition-colors"
+                    >
+                      <Link href="/company/settings">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Settings
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={logout}
+                  className="text-destructive hover:bg-destructive/10 transition-colors"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button
+              asChild
+              className="gap-3 px-6 py-2 bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white shadow-lg shadow-primary/30 transition-all duration-300 hover:shadow-xl hover:shadow-primary/50 hover:scale-105 button-glow"
+            >
+              <Link href="/auth/login">
+                <LogIn className="h-4 w-4" />
+                Login
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
     </nav>
-  )
+  );
 }

@@ -1,32 +1,38 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { PlusCircle } from "lucide-react"
-import { useState } from "react"
-import { useToast } from "@/hooks/use-toast"
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { PlusCircle } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks";
 
 export function CreateProposalCard() {
-  const [isCreating, setIsCreating] = useState(false)
-  const { toast } = useToast()
+  const [isCreating, setIsCreating] = useState(false);
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsCreating(true)
+    e.preventDefault();
+    setIsCreating(true);
     // Simulate proposal creation
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-    setIsCreating(false)
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    setIsCreating(false);
     toast({
       title: "Proposal Created!",
       description: "Your proposal has been submitted for voting.",
-    })
-  }
+    });
+  };
 
   return (
     <Card className="p-6 sticky top-24">
@@ -59,7 +65,12 @@ export function CreateProposalCard() {
 
         <div className="space-y-2">
           <Label htmlFor="description">Description</Label>
-          <Textarea id="description" placeholder="Describe your proposal in detail" rows={5} required />
+          <Textarea
+            id="description"
+            placeholder="Describe your proposal in detail"
+            rows={5}
+            required
+          />
         </div>
 
         <div className="space-y-2">
@@ -77,13 +88,19 @@ export function CreateProposalCard() {
           </Select>
         </div>
 
-        <Button type="submit" disabled={isCreating} className="w-full gap-2 bg-primary hover:bg-primary/90">
+        <Button
+          type="submit"
+          disabled={isCreating}
+          className="w-full gap-2 bg-primary hover:bg-primary/90"
+        >
           <PlusCircle className="h-4 w-4" />
           {isCreating ? "Creating..." : "Create Proposal"}
         </Button>
 
-        <p className="text-xs text-muted-foreground text-center">Requires 100 UPT to create a proposal</p>
+        <p className="text-xs text-muted-foreground text-center">
+          Requires 100 UPT to create a proposal
+        </p>
       </form>
     </Card>
-  )
+  );
 }
