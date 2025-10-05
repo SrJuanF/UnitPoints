@@ -269,7 +269,7 @@
 
   /* Interactive translucent button + badge variants */
   .glass-button {
-    @apply bg-black/30 backdrop-blur-sm border border-white/15 text-white shadow-md hover:bg-black/40 hover:shadow-lg transition-colors transition-shadow;
+    @apply bg-black/30 backdrop-blur-sm border border-white/15 text-white shadow-md hover:bg-black/40 hover:shadow-lg transition-all duration-300;
   }
   .glass-button-primary {
     @apply bg-primary/15 text-primary border-primary/30 hover:bg-primary/25 hover:text-primary backdrop-blur-sm;

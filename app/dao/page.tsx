@@ -9,23 +9,20 @@ export default function DAOPage() {
     <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <Navbar />
       <div className="container px-4 py-20 mx-auto animate-fade-in">
-        <div className="animate-slide-in-up" style={{ animationDelay: "0.1s" }}>
+        <div className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
           <DAOHeader />
         </div>
-        <div className="animate-slide-in-up" style={{ animationDelay: "0.2s" }}>
+        <div className="animate-fade-in" style={{ animationDelay: "0.2s" }}>
           <DAOStats />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
           <div
-            className="lg:col-span-2 animate-slide-in-up"
+            className="lg:col-span-2 animate-fade-in"
             style={{ animationDelay: "0.3s" }}
           >
             <ProposalsList />
           </div>
-          <div
-            className="animate-slide-in-right"
-            style={{ animationDelay: "0.4s" }}
-          >
+          <div className="animate-fade-in" style={{ animationDelay: "0.4s" }}>
             <CreateProposalCard />
           </div>
         </div>

@@ -21,7 +21,7 @@ export function CTASection() {
       </div>
 
       <div className="container px-4 mx-auto relative z-10">
-        <Card className="max-w-5xl mx-auto p-10 md:p-16 glass-surface-strong gradient-border shadow-2xl shadow-primary/10 hover-lift animate-scale-in">
+        <Card className="max-w-5xl mx-auto p-10 md:p-16 glass-surface-strong gradient-border shadow-2xl shadow-primary/10 hover-lift animate-fade-in">
           <div className="text-center space-y-8">
             <h2 className="font-display font-bold text-5xl md:text-6xl text-balance leading-tight animate-fade-in">
               Ready to Start Earning{" "}
@@ -39,7 +39,7 @@ export function CTASection() {
             </p>
 
             <div
-              className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-6 animate-scale-in"
+              className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-6 animate-fade-in"
               style={{ animationDelay: "0.4s" }}
             >
               {user ? (
@@ -107,7 +107,7 @@ export function CTASection() {
 
         {/* Enhanced Footer */}
         <div
-          className="text-center mt-12 text-base text-muted-foreground animate-fade-in"
+          className="text-center mt-6 text-base text-muted-foreground animate-fade-in"
           style={{ animationDelay: "0.8s" }}
         >
           <p className="font-medium">

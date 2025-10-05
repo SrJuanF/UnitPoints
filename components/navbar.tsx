@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageToggle } from "@/components/language-toggle";
+import { useLanguage } from "@/components/providers/language-provider";
 import {
   Coins,
   LayoutDashboard,
@@ -29,20 +32,21 @@ import {
 export function Navbar() {
   const pathname = usePathname();
   const { user, isAuthenticated, logout } = useAuth();
+  const { t } = useLanguage();
 
   const getNavItems = () => {
     const baseItems = [
-      { href: "/", label: "Home", icon: Coins },
-      { href: "/swap", label: "Swap", icon: ArrowLeftRight },
-      { href: "/about", label: "About", icon: Users },
-      { href: "/glossary", label: "Glossary", icon: BookOpen },
+      { href: "/", label: t("home"), icon: Coins },
+      { href: "/about", label: t("about"), icon: Users },
+      { href: "/glossary", label: t("glossary"), icon: BookOpen },
     ];
 
-    if (isAuthenticated && user && user.role !== "company") {
+    if (isAuthenticated && user && user.role === "user") {
       return [
         baseItems[0],
-        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { href: "/events", label: "Events", icon: Calendar },
+        { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+        { href: "/events", label: t("events"), icon: Calendar },
+        { href: "/swap", label: t("swap"), icon: ArrowLeftRight },
         ...baseItems.slice(1),
       ];
     }
@@ -104,86 +108,92 @@ export function Navbar() {
             </div>
           </div>
 
-          {isAuthenticated && user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="gap-3 px-4 py-2 glass-surface border-primary/30 hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-105"
-                >
-                  <User className="h-4 w-4" />
-                  {user.name ||
-                    user.email ||
-                    (user.walletAddress
-                      ? `${user.walletAddress.slice(
-                          0,
-                          6
-                        )}...${user.walletAddress.slice(-4)}`
-                      : "User")}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="w-56 glass-surface-strong border-primary/20"
-              >
-                <DropdownMenuLabel className="text-glow">
-                  My Account
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {user.role !== "company" && (
-                  <DropdownMenuItem
-                    asChild
-                    className="hover:bg-primary/10 hover:text-primary transition-colors"
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 p-1 rounded-lg bg-gradient-to-r from-primary/5 via-secondary/5 to-accent/5 border border-primary/10">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="gap-3 px-4 py-2 glass-surface border-primary/30 hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-105"
                   >
-                    <Link href="/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      Dashboard
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {user.role === "company" && (
-                  <>
-                    <DropdownMenuItem
-                      asChild
-                      className="hover:bg-primary/10 hover:text-primary transition-colors"
-                    >
-                      <Link href="/company/dashboard">
-                        <Building2 className="mr-2 h-4 w-4" />
-                        Company Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      asChild
-                      className="hover:bg-primary/10 hover:text-primary transition-colors"
-                    >
-                      <Link href="/company/settings">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Settings
-                      </Link>
-                    </DropdownMenuItem>
-                  </>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={logout}
-                  className="text-destructive hover:bg-destructive/10 transition-colors"
+                    <User className="h-4 w-4" />
+                    {user.name ||
+                      user.email ||
+                      (user.walletAddress
+                        ? `${user.walletAddress.slice(
+                            0,
+                            6
+                          )}...${user.walletAddress.slice(-4)}`
+                        : "User")}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-56 glass-surface-strong border-primary/20"
                 >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button
-              asChild
-              className="gap-3 px-6 py-2 bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white shadow-lg shadow-primary/30 transition-all duration-300 hover:shadow-xl hover:shadow-primary/50 hover:scale-105 button-glow"
-            >
-              <Link href="/auth/login">
-                <LogIn className="h-4 w-4" />
-                Login
-              </Link>
-            </Button>
-          )}
+                  <DropdownMenuLabel className="text-glow">
+                    {t("myAccount")}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {user.role !== "company" && (
+                    <DropdownMenuItem
+                      asChild
+                      className="hover:bg-primary/10 hover:text-primary transition-colors"
+                    >
+                      <Link href="/dashboard">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        {t("dashboard")}
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  {user.role === "company" && (
+                    <>
+                      <DropdownMenuItem
+                        asChild
+                        className="hover:bg-primary/10 hover:text-primary transition-colors"
+                      >
+                        <Link href="/company/dashboard">
+                          <Building2 className="mr-2 h-4 w-4" />
+                          Company Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        asChild
+                        className="hover:bg-primary/10 hover:text-primary transition-colors"
+                      >
+                        <Link href="/company/settings">
+                          <Settings className="mr-2 h-4 w-4" />
+                          Settings
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={logout}
+                    className="text-destructive hover:bg-destructive/10 transition-colors"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    {t("logout")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                asChild
+                className="gap-3 px-6 py-2 bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white shadow-lg shadow-primary/30 transition-all duration-300 hover:shadow-xl hover:shadow-primary/50 hover:scale-105 button-glow"
+              >
+                <Link href="/auth/login">
+                  <LogIn className="h-4 w-4" />
+                  {t("login")}
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </nav>

@@ -63,7 +63,7 @@ export default function EventsPage() {
       <Navbar />
       <div className="container px-4 py-20 mx-auto animate-fade-in">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16 animate-slide-in-up">
+          <div className="text-center mb-16 animate-fade-in">
             <h1 className="font-display font-bold text-5xl md:text-6xl mb-6 text-glow leading-tight">
               Discover Events
             </h1>
@@ -74,7 +74,7 @@ export default function EventsPage() {
 
           {/* Enhanced Search Bar */}
           <div
-            className="relative mb-12 animate-slide-in-up"
+            className="relative mb-12 animate-fade-in"
             style={{ animationDelay: "0.2s" }}
           >
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />

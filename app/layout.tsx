@@ -4,6 +4,8 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Web3Provider } from "@/components/providers/web3-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { LanguageProvider } from "@/components/providers/language-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({
@@ -28,12 +30,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased">
-        <MotionProvider>
-          <Web3Provider>{children}</Web3Provider>
-          <Toaster />
-        </MotionProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange={false}
+        >
+          <LanguageProvider>
+            <MotionProvider>
+              <Web3Provider>{children}</Web3Provider>
+              <Toaster />
+            </MotionProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

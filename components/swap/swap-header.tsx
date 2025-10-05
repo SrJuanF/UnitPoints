@@ -10,7 +10,7 @@ export function SwapHeader() {
           </span>
         </h1>
         <p
-          className="text-muted-foreground text-lg md:text-xl font-medium max-w-3xl mx-auto mt-6 leading-relaxed animate-slide-in-up"
+          className="text-muted-foreground text-lg md:text-xl font-medium max-w-3xl mx-auto mt-6 leading-relaxed animate-fade-in"
           style={{ animationDelay: "0.2s" }}
         >
           Exchange PAS and UPT instantly with low fees on Polkadot Asset Hub.

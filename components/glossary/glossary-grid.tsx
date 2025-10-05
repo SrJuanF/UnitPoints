@@ -1,6 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import { GlossaryCard } from "./glossary-card";
+
+interface GlossaryGridProps {
+  searchQuery: string;
+  selectedCategory: string;
+}
 
 const terms = [
   {
@@ -102,6 +108,41 @@ const terms = [
     icon: "🔄",
   },
   {
+    term: "AMM",
+    definition:
+      "Automated Market Maker. A smart contract that automatically sets token prices based on supply and demand. No human middleman needed!",
+    category: "DeFi",
+    icon: "🤖",
+  },
+  {
+    term: "UnitPoints (UPT)",
+    definition:
+      "The main token of our platform. You earn UPT by participating in events and contributing to the community. Use it for governance voting and rewards.",
+    category: "UnitPoints",
+    icon: "⭐",
+  },
+  {
+    term: "Leaderboard",
+    definition:
+      "A ranking system showing the most active community members. Climb the leaderboard by earning more UnitPoints through participation!",
+    category: "UnitPoints",
+    icon: "🏆",
+  },
+  {
+    term: "Events",
+    definition:
+      "Activities and challenges in the UnitPoints platform. Join events to earn tokens, learn new skills, and connect with the community.",
+    category: "UnitPoints",
+    icon: "🎯",
+  },
+  {
+    term: "Admin Panel",
+    definition:
+      "Special interface for platform administrators to manage users, events, and rewards. Only accessible to authorized admins.",
+    category: "UnitPoints",
+    icon: "⚡",
+  },
+  {
     term: "Mint",
     definition:
       "Creating new tokens. In UnitPoints, admins can mint (create) UPT tokens as rewards for users who contribute to the community.",
@@ -117,32 +158,94 @@ const terms = [
   },
 ];
 
-export function GlossaryGrid() {
-  const categories = Array.from(new Set(terms.map((t) => t.category)));
+export function GlossaryGrid({
+  searchQuery,
+  selectedCategory,
+}: GlossaryGridProps) {
+  // Filter terms based on search query and selected category
+  const filteredTerms = useMemo(() => {
+    return terms.filter((term) => {
+      const matchesSearch =
+        searchQuery === "" ||
+        term.term.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        term.definition.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        term.category.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesCategory =
+        selectedCategory === "All" || term.category === selectedCategory;
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [searchQuery, selectedCategory]);
+
+  const categories = Array.from(new Set(filteredTerms.map((t) => t.category)));
+
+  if (filteredTerms.length === 0) {
+    return (
+      <div className="text-center py-16">
+        <div className="text-6xl mb-4">🔍</div>
+        <h3 className="font-display font-bold text-2xl mb-2">No terms found</h3>
+        <p className="text-muted-foreground">
+          Try adjusting your search or selecting a different category.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-20">
+      {/* Results count */}
+      <div className="text-center">
+        <p className="text-muted-foreground">
+          Showing{" "}
+          <span className="font-semibold text-primary">
+            {filteredTerms.length}
+          </span>
+          {filteredTerms.length === 1 ? " term" : " terms"}
+          {selectedCategory !== "All" && (
+            <span>
+              {" "}
+              in{" "}
+              <span className="font-semibold text-secondary">
+                {selectedCategory}
+              </span>
+            </span>
+          )}
+        </p>
+      </div>
+
       {categories.map((category, categoryIndex) => (
         <div
           key={category}
-          className="animate-slide-in-up"
-          style={{ animationDelay: `${categoryIndex * 0.2}s` }}
+          className="animate-fade-in"
+          style={{ animationDelay: `${categoryIndex * 0.1}s` }}
         >
-          <h2 className="font-display font-bold text-3xl md:text-4xl mb-8 flex items-center gap-3 text-glow">
-            <span className="h-2 w-12 bg-gradient-to-r from-primary via-secondary to-accent rounded-full shadow-lg shadow-primary/30" />
+          <h2 className="font-display font-bold text-3xl md:text-4xl mb-12 flex items-center gap-4 text-glow">
+            <span className="h-3 w-16 bg-gradient-to-r from-primary via-secondary to-accent rounded-full shadow-lg shadow-primary/30" />
             <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               {category}
             </span>
+            <span className="text-sm font-normal text-muted-foreground">
+              (
+              {
+                filteredTerms.filter((term) => term.category === category)
+                  .length
+              }{" "}
+              terms)
+            </span>
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {terms
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredTerms
               .filter((term) => term.category === category)
               .map((term, termIndex) => (
                 <div
                   key={term.term}
-                  className="animate-scale-in"
+                  className="animate-fade-in"
                   style={{
-                    animationDelay: `${categoryIndex * 0.3 + termIndex * 0.1}s`,
+                    animationDelay: `${
+                      categoryIndex * 0.1 + termIndex * 0.05
+                    }s`,
                   }}
                 >
                   <GlossaryCard term={term} />

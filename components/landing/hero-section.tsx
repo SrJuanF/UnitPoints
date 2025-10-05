@@ -95,19 +95,19 @@ export function HeroSection() {
             }}
           >
             <span
-              className="block animate-slide-in-up"
+              className="block animate-fade-in"
               style={{ animationDelay: "0.1s" }}
             >
               Earn.
             </span>
             <span
-              className="block animate-slide-in-up"
+              className="block animate-fade-in"
               style={{ animationDelay: "0.2s" }}
             >
               Play.
             </span>
             <span
-              className="block bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent animate-slide-in-up"
+              className="block bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent animate-fade-in"
               style={{ animationDelay: "0.3s" }}
             >
               Govern.
@@ -128,7 +128,7 @@ export function HeroSection() {
           </p>
 
           <div
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6 animate-scale-in"
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6 animate-fade-in"
             style={{
               transform: `translateY(${scrollY * 20}px)`,
               opacity: 1 - scrollY * 0.8,

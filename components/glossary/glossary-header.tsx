@@ -5,7 +5,7 @@ import { BookOpen } from "lucide-react";
 export function GlossaryHeader() {
   return (
     <div className="text-center space-y-6 mb-16">
-      <div className="animate-scale-in">
+      <div className="animate-fade-in">
         <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-gradient-to-br from-primary via-secondary to-accent shadow-2xl shadow-primary/30 hover-lift">
           <BookOpen className="h-10 w-10 text-white animate-pulse" />
         </div>
@@ -18,7 +18,7 @@ export function GlossaryHeader() {
           <span className="text-foreground">Web3</span>
         </h1>
         <p
-          className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto text-balance mt-6 leading-relaxed animate-slide-in-up"
+          className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto text-balance mt-6 leading-relaxed animate-fade-in"
           style={{ animationDelay: "0.4s" }}
         >
           Your friendly guide to Web3 and Polkadot terminology.

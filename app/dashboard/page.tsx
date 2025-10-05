@@ -37,44 +37,26 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
           {/* Left Column - Main Content */}
           <div className="lg:col-span-2 space-y-8">
-            <div
-              className="animate-slide-in-up"
-              style={{ animationDelay: "0.1s" }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
               <XPProgressCard />
             </div>
-            <div
-              className="animate-slide-in-up"
-              style={{ animationDelay: "0.2s" }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: "0.2s" }}>
               <StatsCard />
             </div>
-            <div
-              className="animate-slide-in-up"
-              style={{ animationDelay: "0.3s" }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: "0.3s" }}>
               <BadgesCard />
             </div>
           </div>
 
           {/* Right Column - Sidebar */}
           <div className="space-y-8">
-            <div
-              className="animate-slide-in-right"
-              style={{ animationDelay: "0.1s" }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
               <QuickActionsCard />
             </div>
-            <div
-              className="animate-slide-in-right"
-              style={{ animationDelay: "0.2s" }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: "0.2s" }}>
               <NotificationsCard />
             </div>
-            <div
-              className="animate-slide-in-right"
-              style={{ animationDelay: "0.3s" }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: "0.3s" }}>
               <LeaderboardCard />
             </div>
           </div>
