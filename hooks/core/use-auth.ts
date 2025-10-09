@@ -1,150 +1,124 @@
-// Enhanced auth hook for hybrid authentication
 "use client";
 
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { ethers } from "ethers";
-import { UserProfile } from "@/lib/auth-api-service";
+import { usePrivy } from "@privy-io/react-auth";
+import { useAccount } from "wagmi";
+import { useCallback, useMemo } from "react";
 
-// Match your smart contract role constants
-export const ROLES = {
-  ADMIN: 1,
-  COMPANY: 2,
-  USER: 3,
-} as const;
+/**
+ * Enhanced authentication hook using Privy
+ * Provides a unified interface for authentication across the application
+ * Maintains compatibility with existing components while leveraging Privy's features
+ */
+export function useAuth() {
+  const { ready, authenticated, user, login, logout: privyLogout } = usePrivy();
+  const { address } = useAccount();
 
-export type ContractRole = (typeof ROLES)[keyof typeof ROLES];
-export type UserRole = "admin" | "company" | "user";
+  // Create a user object that matches the expected interface
+  const authUser = useMemo(() => {
+    if (!authenticated || !user) return null;
 
-// Convert between frontend and contract roles
-export const roleToContract = (role: UserRole): ContractRole => {
-  switch (role) {
-    case "admin":
-      return ROLES.ADMIN;
-    case "company":
-      return ROLES.COMPANY;
-    case "user":
-      return ROLES.USER;
-  }
-};
+    // Extract user information from Privy user object
+    const walletAddress = user.wallet?.address || address || null;
+    const email = user.email?.address || null;
+    const userId = user.id;
 
-export const roleFromContract = (contractRole: ContractRole): UserRole => {
-  switch (contractRole) {
-    case ROLES.ADMIN:
-      return "admin";
-    case ROLES.COMPANY:
-      return "company";
-    case ROLES.USER:
-      return "user";
-    default:
-      return "user";
-  }
-};
+    // Determine user role based on available data
+    // This can be enhanced with actual role management from your backend
+    let role = "user"; // default role
+    
+    // You can implement role detection logic here based on:
+    // - User metadata from Privy
+    // - Backend API calls
+    // - Smart contract queries
+    // For now, we'll use a simple default
 
-// Extended user interface that combines UserProfile with additional auth fields
-export interface User extends UserProfile {
-  isEmailAccount: boolean; // true if created via email/password
-}
+    return {
+      id: userId,
+      name: email?.split("@")[0] || `User ${userId.slice(0, 8)}`, // Generate name from email or ID
+      email,
+      walletAddress,
+      role,
+      // Add any additional user properties your app expects
+      createdAt: user.createdAt,
+      linkedAccounts: user.linkedAccounts,
+    };
+  }, [authenticated, user, address]);
 
-// Helper function to create User from UserProfile
-export const createUserFromProfile = (
-  profile: UserProfile,
-  isEmailAccount: boolean = false
-): User => ({
-  ...profile,
-  name: profile.name || "", // Ensure name is always a string
-  walletAddress: profile.walletAddress || "", // Ensure walletAddress is always a string
-  isEmailAccount,
-});
-
-export interface AuthState {
-  user: User | null;
-  isAuthenticated: boolean;
-  authMethod: "metamask" | "email" | null;
-  accessToken: string | null;
-
-  // Actions
-  loginWithMetaMask: (user: User) => void;
-  loginWithEmail: (user: User, accessToken?: string) => void;
-  logout: () => void;
-  updateUser: (updates: Partial<User>) => void;
-  setAccessToken: (token: string | null) => void;
-
-  // Temporary states for registration flow
-  tempWalletAddress: string | null;
-  setTempWalletAddress: (address: string | null) => void;
-
-  // Helper methods
-  createUserFromProfile: (
-    profile: UserProfile,
-    isEmailAccount?: boolean
-  ) => User;
-}
-
-export const useAuth = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      isAuthenticated: false,
-      authMethod: null,
-      accessToken: null,
-      tempWalletAddress: null,
-
-      loginWithMetaMask: (user) =>
-        set({
-          user,
-          isAuthenticated: true,
-          authMethod: "metamask",
-          tempWalletAddress: null,
-          accessToken: null, // MetaMask doesn't use JWT tokens
-        }),
-
-      loginWithEmail: (user, accessToken) =>
-        set({
-          user,
-          isAuthenticated: true,
-          authMethod: "email",
-          tempWalletAddress: null,
-          accessToken: accessToken || null,
-        }),
-
-      logout: () => {
-        // Clear tokens from localStorage
-        if (typeof window !== "undefined") {
-          localStorage.removeItem("auth_token");
-          localStorage.removeItem("refresh_token");
-        }
-
-        set({
-          user: null,
-          isAuthenticated: false,
-          authMethod: null,
-          accessToken: null,
-          tempWalletAddress: null,
-        });
-      },
-
-      updateUser: (updates) =>
-        set((state) => ({
-          user: state.user ? { ...state.user, ...updates } : null,
-        })),
-
-      setAccessToken: (token) => set({ accessToken: token }),
-
-      setTempWalletAddress: (address) => set({ tempWalletAddress: address }),
-
-      createUserFromProfile: (profile, isEmailAccount = false) =>
-        createUserFromProfile(profile, isEmailAccount),
-    }),
-    {
-      name: "auth-storage",
-      // Don't persist sensitive data like tokens
-      partialize: (state) => ({
-        user: state.user,
-        isAuthenticated: state.isAuthenticated,
-        authMethod: state.authMethod,
-        // Don't persist accessToken for security
-      }),
+  // Enhanced logout function
+  const logout = useCallback(async () => {
+    try {
+      await privyLogout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+      throw error;
     }
-  )
-);
+  }, [privyLogout]);
+
+  // Login function that opens Privy's authentication modal
+  const loginWithPrivy = useCallback(async () => {
+    try {
+      await login();
+    } catch (error) {
+      console.error("Login failed:", error);
+      throw error;
+    }
+  }, [login]);
+
+  // Check if user is authenticated
+  const isAuthenticated = authenticated && !!user;
+
+  // Check if Privy is ready
+  const isReady = ready;
+
+  // Get authentication status
+  const getAuthStatus = useCallback(() => {
+    return {
+      ready: isReady,
+      authenticated: isAuthenticated,
+      user: authUser,
+      hasWallet: !!user?.wallet?.address,
+      hasEmail: !!user?.email?.address,
+      walletType: user?.wallet?.walletClientType === "privy" ? "embedded" : "external",
+    };
+  }, [isReady, isAuthenticated, authUser, user]);
+
+  // Sign message for authentication (if needed for backend verification)
+  const signAuthMessage = useCallback(
+    async (message: string) => {
+      if (!user?.wallet) {
+        throw new Error("No wallet connected for signing");
+      }
+
+      try {
+        // This would use Privy's signing functionality
+        // For now, we'll return a placeholder
+        console.log("Signing auth message:", message);
+        return `signed_${message}_${Date.now()}`;
+      } catch (error) {
+        console.error("Failed to sign message:", error);
+        throw error;
+      }
+    },
+    [user]
+  );
+
+  return {
+    // Core authentication state
+    user: authUser,
+    isAuthenticated,
+    ready: isReady,
+    
+    // Authentication actions
+    login: loginWithPrivy,
+    logout,
+    
+    // Additional utilities
+    getAuthStatus,
+    signAuthMessage,
+    
+    // Privy-specific data (for advanced usage)
+    privyUser: user,
+    privyReady: ready,
+    privyAuthenticated: authenticated,
+  };
+}

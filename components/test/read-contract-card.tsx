@@ -8,16 +8,16 @@ import { Label } from "@/components/ui/label"
 import { Eye, RefreshCw } from "lucide-react"
 import { useState } from "react"
 import { ethers } from "ethers"
-import { useWeb3 } from "@/components/providers/web3-provider"
+import { useWallet } from "@/hooks"
 import { CONTRACT_ADDRESSES } from "@/lib/constants"
-import UnitPointsTokenABI from "@/contracts/UnitPointsToken.json"
+import UnitPointsTokensABI from "@/contracts-frontend/abis/UnitPointsTokens.json"
 import { formatTokenAmount } from "@/lib/web3-utils"
 
 export function ReadContractCard() {
   const [address, setAddress] = useState("")
   const [balance, setBalance] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const { provider } = useWeb3()
+  const { provider } = useWallet()
 
   const handleFetchBalance = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -25,7 +25,7 @@ export function ReadContractCard() {
 
     setIsLoading(true)
     try {
-      const contract = new ethers.Contract(CONTRACT_ADDRESSES.UPT_TOKEN, UnitPointsTokenABI.abi, provider)
+      const contract = new ethers.Contract(CONTRACT_ADDRESSES.unitPointsTokens, UnitPointsTokensABI, provider)
       const bal = await contract.balanceOf(address)
       setBalance(formatTokenAmount(bal.toString()))
     } catch (error) {

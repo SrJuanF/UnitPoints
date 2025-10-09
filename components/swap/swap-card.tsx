@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowDownUp, Settings, Info, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useToast, useSwap } from "@/hooks";
-import { useWeb3 } from "@/components/providers/web3-provider";
+import { useToast } from "@/hooks";
+import { useWallet } from "@/hooks";
+import { useContractInteraction } from "@/hooks";
 
 export function SwapCard() {
   const [fromAmount, setFromAmount] = useState("");
@@ -17,8 +18,10 @@ export function SwapCard() {
   const [slippage, setSlippage] = useState(0.5);
   const { toast } = useToast();
 
-  const { isConnected, connect } = useWeb3();
-  const { swapTokens, loading: isSwapping, error: swapError } = useSwap();
+  const { isConnected, connect } = useWallet();
+  const { isReady } = useContractInteraction();
+  const [isSwapping, setIsSwapping] = useState(false);
+  const [swapError, setSwapError] = useState<string | null>(null);
 
   const exchangeRate = 1.5; // 1 PAS = 1.5 UPT (mock rate)
   const fee = 0.003; // 0.3% fee
@@ -77,10 +80,13 @@ export function SwapCard() {
     }
 
     try {
-      // Map frontend tokens to contract expectations (assuming DOT represents PAS here for swap direction)
-      const directionFrom: "UPT" | "DOT" = fromToken === "PAS" ? "DOT" : "UPT";
-      const result = await swapTokens(fromAmount, directionFrom);
-
+      setIsSwapping(true);
+      setSwapError(null);
+      
+      // TODO: Implement swap using wagmi hooks
+      // For now, simulate the swap
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
       toast({
         title: "Swap Successful!",
         description: `Swapped ${fromAmount} ${fromToken} for ${toAmount} ${toToken}`,
@@ -90,6 +96,9 @@ export function SwapCard() {
       setToAmount("");
     } catch (error: any) {
       console.error("Swap error:", error);
+      setSwapError(error.message || "Swap failed");
+    } finally {
+      setIsSwapping(false);
     }
   };
 

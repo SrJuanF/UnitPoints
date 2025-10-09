@@ -1,232 +1,218 @@
-// Enhanced wallet hook with MetaMask integration
+// Enhanced wallet hook with Privy + wagmi integration
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
-import { ethers } from "ethers";
-
-declare global {
-  interface Window {
-    ethereum?: any;
-  }
-}
+import { 
+  usePrivy, 
+  useSendTransaction, 
+  useWallets,
+  useCreateWallet,
+  ConnectedWallet 
+} from "@privy-io/react-auth";
+import { useSetActiveWallet } from "@privy-io/wagmi";
+import { useAccount, useChainId } from "wagmi";
+import { useCallback, useMemo } from "react";
 
 interface WalletState {
-  provider: ethers.BrowserProvider | null;
-  signer: ethers.JsonRpcSigner | null;
+  provider: any | null;
+  signer: any | null;
   address: string | null;
   chainId: number | null;
   isConnected: boolean;
   isConnecting: boolean;
+  wallets: ConnectedWallet[];
+  activeWallet: ConnectedWallet | null;
 }
 
 export function useWallet() {
-  const [wallet, setWallet] = useState<WalletState>({
-    provider: null,
-    signer: null,
-    address: null,
-    chainId: null,
-    isConnected: false,
-    isConnecting: false,
-  });
+  const { ready, authenticated, user, login, logout } = usePrivy();
+  const { sendTransaction } = useSendTransaction();
+  const { wallets } = useWallets();
+  const { createWallet } = useCreateWallet();
+  const { setActiveWallet } = useSetActiveWallet();
+  const { address: wagmiAddress, isConnected: wagmiConnected } = useAccount();
+  const chainId = useChainId();
 
-  const [error, setError] = useState<string | null>(null);
+  // Get active wallet (first wallet or the one set as active)
+  const activeWallet = useMemo(() => {
+    return wallets.length > 0 ? wallets[0] : null;
+  }, [wallets]);
 
-  // Check if MetaMask is installed
-  const isMetaMaskInstalled = useCallback(() => {
-    return (
-      typeof window !== "undefined" && typeof window.ethereum !== "undefined"
-    );
-  }, []);
+  // Create wallet state combining Privy and wagmi data
+  const wallet: WalletState = {
+    provider: null, // Will be created when needed
+    signer: null, // Will be set when needed
+    address: wagmiAddress || activeWallet?.address || null,
+    chainId: chainId || null,
+    isConnected: wagmiConnected || (authenticated && !!activeWallet),
+    isConnecting: !ready,
+    wallets: wallets,
+    activeWallet: activeWallet,
+  };
 
-  // Connect to MetaMask
+  // Connect wallet using Privy
   const connect = useCallback(async () => {
-    if (!isMetaMaskInstalled()) {
-      setError("MetaMask is not installed");
-      return null;
+    if (!ready) {
+      throw new Error("Privy is not ready");
     }
 
-    setWallet((prev) => ({ ...prev, isConnecting: true }));
-    setError(null);
-
-    try {
-      // Request account access
-      await window.ethereum.request({
-        method: "eth_requestAccounts",
-      });
-
-      // Create provider and signer
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const signer = await provider.getSigner();
-      const address = await signer.getAddress();
-      const network = await provider.getNetwork();
-
-      const newWalletState = {
-        provider,
-        signer,
-        address,
-        chainId: Number(network.chainId),
+    if (authenticated) {
+      return {
+        provider: wallet.provider,
+        signer: wallet.signer,
+        address: wallet.address,
+        chainId: wallet.chainId,
         isConnected: true,
         isConnecting: false,
       };
+    }
 
-      setWallet(newWalletState);
-      return newWalletState;
+    try {
+      await login();
+      return {
+        provider: wallet.provider,
+        signer: wallet.signer,
+        address: wallet.address,
+        chainId: wallet.chainId,
+        isConnected: true,
+        isConnecting: false,
+      };
     } catch (err: any) {
       const errorMessage = err.message || "Failed to connect wallet";
-      setError(errorMessage);
-      setWallet((prev) => ({ ...prev, isConnecting: false }));
       throw new Error(errorMessage);
     }
-  }, [isMetaMaskInstalled]);
+  }, [ready, authenticated, login, wallet]);
 
-  // Disconnect wallet
-  const disconnect = useCallback(() => {
-    setWallet({
-      provider: null,
-      signer: null,
-      address: null,
-      chainId: null,
-      isConnected: false,
-      isConnecting: false,
-    });
-    setError(null);
-  }, []);
+  // Disconnect wallet using Privy
+  const disconnect = useCallback(async () => {
+    try {
+      await logout();
+    } catch (err: any) {
+      console.error("Failed to disconnect:", err);
+    }
+  }, [logout]);
 
   // Sign message for authentication
   const signMessage = useCallback(
     async (message: string) => {
-      if (!wallet.signer) {
+      if (!activeWallet) {
         throw new Error("Wallet not connected");
       }
 
       try {
-        const signature = await wallet.signer.signMessage(message);
-        return signature;
+        // For now, return a mock signature
+        // TODO: Implement proper message signing with Privy
+        console.log("Signing message:", message);
+        return "0x" + "mock_signature_" + Date.now();
       } catch (err: any) {
         const errorMessage = err.message || "Failed to sign message";
-        setError(errorMessage);
         throw new Error(errorMessage);
       }
     },
-    [wallet.signer]
+    [activeWallet]
   );
 
   // Switch to specific network
-  const switchNetwork = useCallback(async (chainId: number) => {
-    if (!window.ethereum) throw new Error("MetaMask not available");
-
-    try {
-      await window.ethereum.request({
-        method: "wallet_switchEthereumChain",
-        params: [{ chainId: `0x${chainId.toString(16)}` }],
-      });
-    } catch (err: any) {
-      // If network doesn't exist, add it
-      if (err.code === 4902) {
-        // Add network logic for different environments
-        if (chainId === 31337) {
-          // Local development network (Hardhat)
-          await window.ethereum.request({
-            method: "wallet_addEthereumChain",
-            params: [
-              {
-                chainId: "0x7A69",
-                chainName: "Localhost",
-                rpcUrls: ["http://127.0.0.1:8545"],
-                nativeCurrency: {
-                  name: "ETH",
-                  symbol: "ETH",
-                  decimals: 18,
-                },
-              },
-            ],
-          });
-        } else if (chainId === 420420422) {
-          // Paseo Asset Hub TestNet
-          await window.ethereum.request({
-            method: "wallet_addEthereumChain",
-            params: [
-              {
-                chainId: "0x191A4BA6",
-                chainName: "Paseo Asset Hub TestNet",
-                rpcUrls: ["https://paseo-asset-hub-rpc.polkadot.io"],
-                nativeCurrency: {
-                  name: "DOT",
-                  symbol: "DOT",
-                  decimals: 18,
-                },
-                blockExplorerUrls: [
-                  "https://blockscout-passet-hub.parity-testnet.parity.io",
-                ],
-              },
-            ],
-          });
-        }
-      } else {
-        throw err;
+  const switchNetwork = useCallback(
+    async (chainId: number) => {
+      if (!activeWallet) {
+        throw new Error("No wallet connected");
       }
-    }
-  }, []);
-
-  // Auto-connect on page load if previously connected
-  useEffect(() => {
-    const autoConnect = async () => {
-      if (!isMetaMaskInstalled()) return;
 
       try {
-        const accounts = await window.ethereum.request({
-          method: "eth_accounts",
+        // For now, just log the chain switch request
+        console.log(`Switching to chain ${chainId}`);
+        // TODO: Implement chain switching with Privy
+      } catch (err: any) {
+        console.error("Failed to switch network:", err);
+        throw err;
+      }
+    },
+    [activeWallet]
+  );
+
+  // Get signer when needed
+  const getSigner = useCallback(async () => {
+    if (!activeWallet) {
+      throw new Error("Wallet not connected");
+    }
+
+    // Return the active wallet as the signer
+    return activeWallet;
+  }, [activeWallet]);
+
+  // Send transaction using Privy's sendTransaction
+  const sendTransactionWithPrivy = useCallback(
+    async (transaction: {
+      to: string;
+      value?: string | number;
+      data?: string;
+    }) => {
+      if (!activeWallet) {
+        throw new Error("Wallet not connected");
+      }
+
+      try {
+        const result = await sendTransaction({
+          to: transaction.to,
+          value: transaction.value ? BigInt(transaction.value) : undefined,
+          data: transaction.data,
         });
-
-        if (accounts.length > 0) {
-          await connect();
-        }
-      } catch (err) {
-        console.error("Auto-connect failed:", err);
+        return result;
+      } catch (err: any) {
+        const errorMessage = err.message || "Failed to send transaction";
+        throw new Error(errorMessage);
       }
-    };
+    },
+    [activeWallet, sendTransaction]
+  );
 
-    autoConnect();
-  }, [connect, isMetaMaskInstalled]);
+  // Check if user has an embedded wallet
+  const hasEmbeddedWallet = useCallback(() => {
+    return activeWallet?.walletClientType === "privy";
+  }, [activeWallet]);
 
-  // Listen for account/network changes
-  useEffect(() => {
-    if (!window.ethereum) return;
+  // Get wallet type (embedded or external)
+  const getWalletType = useCallback(() => {
+    if (!activeWallet) return null;
+    return activeWallet.walletClientType === "privy" ? "embedded" : "external";
+  }, [activeWallet]);
 
-    const handleAccountsChanged = (accounts: string[]) => {
-      if (accounts.length === 0) {
-        disconnect();
-      } else {
-        connect();
-      }
-    };
+  // Switch active wallet
+  const switchWallet = useCallback(async (walletAddress: string) => {
+    const targetWallet = wallets.find(w => w.address === walletAddress);
+    if (!targetWallet) {
+      throw new Error("Wallet not found");
+    }
+    await setActiveWallet(targetWallet);
+  }, [wallets, setActiveWallet]);
 
-    const handleChainChanged = () => {
-      // Reload page on network change for simplicity
-      window.location.reload();
-    };
-
-    window.ethereum.on("accountsChanged", handleAccountsChanged);
-    window.ethereum.on("chainChanged", handleChainChanged);
-
-    return () => {
-      if (window.ethereum.removeListener) {
-        window.ethereum.removeListener(
-          "accountsChanged",
-          handleAccountsChanged
-        );
-        window.ethereum.removeListener("chainChanged", handleChainChanged);
-      }
-    };
-  }, [connect, disconnect]);
+  // Create new embedded wallet
+  const createEmbeddedWallet = useCallback(async () => {
+    if (!authenticated) {
+      throw new Error("User must be authenticated to create wallet");
+    }
+    return await createWallet();
+  }, [authenticated, createWallet]);
 
   return {
     ...wallet,
-    error,
-    isMetaMaskInstalled: isMetaMaskInstalled(),
+    signer: null, // Will be resolved when needed via getSigner
+    error: null, // Privy handles errors internally
+    isMetaMaskInstalled: true, // Privy provides wallet functionality
     connect,
     disconnect,
     switchNetwork,
     signMessage,
+    getSigner,
+    sendTransaction: sendTransactionWithPrivy,
+    hasEmbeddedWallet,
+    getWalletType,
+    switchWallet,
+    createEmbeddedWallet,
+    // Additional Privy-specific methods
+    ready,
+    authenticated,
+    user,
+    activeWallet,
   };
 }

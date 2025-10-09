@@ -3,12 +3,12 @@
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Network, CheckCircle, XCircle } from "lucide-react"
-import { useWeb3 } from "@/components/providers/web3-provider"
+import { useWallet } from "@/hooks"
 import { NETWORK_CONFIG } from "@/lib/constants"
 import { useEffect, useState } from "react"
 
 export function NetworkInfoCard() {
-  const { isConnected, provider } = useWeb3()
+  const { isConnected, provider } = useWallet()
   const [chainId, setChainId] = useState<number | null>(null)
   const [isCorrectNetwork, setIsCorrectNetwork] = useState(false)
 

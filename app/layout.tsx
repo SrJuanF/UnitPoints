@@ -21,7 +21,6 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "UnitPoints - Earn. Play. Govern.",
   description: "A gamified reward platform on Polkadot Asset Hub",
-  generator: "v0.app",
 };
 
 export default function RootLayout({
@@ -36,6 +35,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
+      <Web3Provider>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -44,11 +44,12 @@ export default function RootLayout({
         >
           <LanguageProvider>
             <MotionProvider>
-              <Web3Provider>{children}</Web3Provider>
+              {children}
               <Toaster />
             </MotionProvider>
           </LanguageProvider>
         </ThemeProvider>
+      </Web3Provider>
       </body>
     </html>
   );

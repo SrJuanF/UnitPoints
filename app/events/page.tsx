@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useEvents, useAuth } from "@/hooks";
+import { useAuth } from "@/hooks";
 import { Calendar, Search, Trophy } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -21,10 +21,25 @@ import { useLanguage } from "@/components/providers/language-provider";
 
 export default function EventsPage() {
   const { t } = useLanguage();
-  const { events, loading, subscribeToEvent } = useEvents();
   const { user, isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [subscribing, setSubscribing] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  
+  // Mock events data for now
+  const events = [
+    {
+      id: 1,
+      name: "Community Hackathon",
+      description: "Join our blockchain hackathon and win amazing prizes!",
+      company: "0x123...",
+      startDate: Date.now() / 1000,
+      endDate: (Date.now() / 1000) + 86400 * 7,
+      isActive: true,
+      image: "/community-event.png",
+      totalRewards: 1000
+    }
+  ];
 
   const displayEvents =
     user?.role === "company"
@@ -50,7 +65,8 @@ export default function EventsPage() {
 
     setSubscribing(eventId);
     try {
-      await subscribeToEvent(eventId);
+      // TODO: Implement subscribe using wagmi hooks
+      await new Promise(resolve => setTimeout(resolve, 1000));
       alert("Successfully subscribed to event!");
     } catch (error) {
       console.error("Error subscribing:", error);

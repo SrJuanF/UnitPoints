@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
+import { ConnectWalletButton } from "@/components/connect-wallet-button";
 import { useLanguage } from "@/components/providers/language-provider";
 import {
   Coins,
@@ -36,6 +37,10 @@ export function Navbar() {
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  // Check if user is on company onboarding flow
+  const isOnCompanyOnboarding = pathname?.includes('/company/onboarding') || false;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,19 +65,11 @@ export function Navbar() {
   }, [lastScrollY]);
 
   const getNavItems = () => {
-    // If user is on company onboarding, restrict navigation
-    const isOnCompanyOnboarding = pathname === "/company/onboarding";
-
     const baseItems = [
       { href: "/", label: t("home"), icon: Coins },
       { href: "/about", label: t("about"), icon: Users },
       { href: "/glossary", label: t("glossary"), icon: BookOpen },
     ];
-
-    // During company onboarding, only allow logout - no navigation
-    if (isOnCompanyOnboarding) {
-      return [];
-    }
 
     if (isAuthenticated && user && user.role === "user") {
       return [
@@ -100,7 +97,7 @@ export function Navbar() {
   };
 
   const navItems = getNavItems();
-  const isOnCompanyOnboarding = pathname === "/company/onboarding";
+  // Company onboarding removed - now handled by Privy
 
   return (
     <nav
@@ -232,15 +229,9 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button
-                asChild
-                className="gap-3 px-6 py-2 bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white shadow-lg shadow-primary/30 transition-all duration-300 hover:shadow-xl hover:shadow-primary/50 hover:scale-105 button-glow"
-              >
-                <Link href="/auth/login">
-                  <LogIn className="h-4 w-4" />
-                  {t("login")}
-                </Link>
-              </Button>
+              <div className="flex items-center gap-2">
+                <ConnectWalletButton />
+              </div>
             )}
           </div>
         </div>

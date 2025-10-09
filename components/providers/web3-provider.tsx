@@ -1,20 +1,41 @@
 "use client";
-
-import { createContext, useContext, type ReactNode } from "react";
-import { useWallet } from "@/hooks";
-
-const Web3Context = createContext<ReturnType<typeof useWallet> | null>(null);
+import type { ReactNode } from "react";
+import { PrivyProvider } from "@privy-io/react-auth";
+import { WagmiProvider } from "@privy-io/wagmi";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { config, passetHub } from "@/lib/network-config";
+import { sepolia, hardhat } from "wagmi/chains";
 
 export function Web3Provider({ children }: { children: ReactNode }) {
-  const wallet = useWallet();
-
-  return <Web3Context.Provider value={wallet}>{children}</Web3Context.Provider>;
-}
-
-export function useWeb3() {
-  const context = useContext(Web3Context);
-  if (!context) {
-    throw new Error("useWeb3 must be used within Web3Provider");
-  }
-  return context;
+  const queryClient = new QueryClient();
+  return (
+    <PrivyProvider
+      appId={process.env.NEXT_PUBLIC_PRIVY_APP_ID || "your-privy-app-id"}
+      clientId={process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID}
+      config={{
+        // Configure appearance
+        appearance: {
+          walletChainType: "ethereum-only",
+          theme: "light",
+          accentColor: "#676FFF",
+          showWalletLoginFirst: false,
+          walletList: ["metamask", "rainbow", "wallet_connect"],
+          //logo: 'https://your-domain.com/logo.png',
+        },
+        // Configure login methods - email and wallet
+        loginMethods: ["wallet"], //"email"
+        embeddedWallets: {
+          createOnLogin: "users-without-wallets",
+          showWalletUIs: false,
+          requireUserPasswordOnCreate: true,
+        },
+        defaultChain: passetHub,
+        supportedChains: [passetHub, sepolia, hardhat],
+      }}
+    >
+      <QueryClientProvider client={queryClient}>
+        <WagmiProvider config={config}>{children}</WagmiProvider>
+      </QueryClientProvider>
+    </PrivyProvider>
+  );
 }
