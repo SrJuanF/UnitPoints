@@ -19,15 +19,21 @@ export function Web3Provider({ children }: { children: ReactNode }) {
           theme: "light",
           accentColor: "#676FFF",
           showWalletLoginFirst: false,
-          walletList: ["metamask", "rainbow", "wallet_connect"],
+          walletList: [
+            "detected_ethereum_wallets",
+            "metamask",
+            "rainbow",
+            "wallet_connect",
+          ],
           //logo: 'https://your-domain.com/logo.png',
         },
-        // Configure login methods - email and wallet
-        loginMethods: ["wallet"], //"email"
+        // Configure login methods - only email for now to avoid wallet conflicts
+        loginMethods: ["email", "wallet"],
         embeddedWallets: {
-          createOnLogin: "users-without-wallets",
-          showWalletUIs: false,
-          requireUserPasswordOnCreate: true,
+          ethereum: {
+            createOnLogin: "users-without-wallets",
+          },
+          showWalletUIs: true,
         },
         defaultChain: passetHub,
         supportedChains: [passetHub, sepolia, hardhat],

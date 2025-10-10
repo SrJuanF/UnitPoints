@@ -1,84 +1,109 @@
-import { useContractRead, useWriteContract } from "wagmi";
-import { parseEther } from "viem";
-import UserManagerABI from "../abis/UserManager.json";
-import { CONTRACT_ADDRESSES } from "../addresses";
+import { useReadContract, useWriteContract, UseReadContractReturnType } from 'wagmi';
+import { Address } from 'viem';
+import UserManagerABI from '../abis/UserManager.json';
 
-const USER_MANAGER_ADDRESS = CONTRACT_ADDRESSES.userManager;
+const USER_MANAGER_ABI = UserManagerABI;
 
-// Hook para verificar si un usuario está registrado
-export const useIsUserRegistered = (userAddress: `0x${string}`) => {
-  return useContractRead({
-    address: USER_MANAGER_ADDRESS,
-    abi: UserManagerABI,
-    functionName: "isUserRegistered",
+export interface User {
+  userAddress: Address;
+  name: string;
+  email: string;
+  isRegistered: boolean;
+  subscribedEventIds: bigint[];
+}
+
+/**
+ * Función para verificar si un usuario está registrado
+ * @param contractAddress Dirección del contrato UserManager
+ * @param userAddress Dirección del usuario a verificar
+ * @returns UseReadContractReturnType<boolean> - Hook de wagmi que retorna true si el usuario está registrado
+ */
+export const isUserRegistered = (
+  contractAddress: Address,
+  userAddress: Address
+): UseReadContractReturnType<boolean> => {
+  return useReadContract({
+    address: contractAddress,
+    abi: USER_MANAGER_ABI,
+    functionName: 'isUserRegistered',
     args: [userAddress],
   });
 };
 
-// Hook para registrar un usuario
-export const useRegisterUser = () => {
-  return useWriteContract();
-};
-
-// Hook para obtener información de un usuario
-export const useGetUser = (userAddress: `0x${string}`) => {
-  return useContractRead({
-    address: USER_MANAGER_ADDRESS,
-    abi: UserManagerABI,
-    functionName: "getUser",
-    args: [userAddress],
+/**
+ * Función para registrar un usuario
+ * @param contractAddress Dirección del contrato
+ * @param name Nombre del usuario
+ * @param email Email del usuario
+ * @returns Promise<void> - Transacción para registrar el usuario
+ */
+export const registerUser = (
+  contractAddress: Address,
+  name: string,
+  email: string
+): Promise<void> => {
+  const { writeContract } = useWriteContract();
+  
+  return writeContract({
+    address: contractAddress,
+    abi: USER_MANAGER_ABI,
+    functionName: 'registerUser',
+    args: [name, email],
   });
 };
 
-// Hook para verificar si un usuario está suscrito a un evento
-export const useIsUserSubscribed = (
-  userAddress: `0x${string}`,
+/**
+ * Función para verificar si un usuario está suscrito a un evento
+ * @param contractAddress Dirección del contrato UserManager
+ * @param userAddress Dirección del usuario
+ * @param eventId ID del evento
+ * @returns UseReadContractReturnType<boolean> - Hook de wagmi que retorna true si está suscrito
+ */
+export const isUserSubscribed = (
+  contractAddress: Address,
+  userAddress: Address,
   eventId: bigint
-) => {
-  return useContractRead({
-    address: USER_MANAGER_ADDRESS,
-    abi: UserManagerABI,
-    functionName: "isUserSubscribed",
+): UseReadContractReturnType<boolean> => {
+  return useReadContract({
+    address: contractAddress,
+    abi: USER_MANAGER_ABI,
+    functionName: 'isUserSubscribed',
     args: [userAddress, eventId],
   });
 };
 
-// Hook para obtener eventos suscritos de un usuario
-export const useGetUserSubscribedEvents = (userAddress: `0x${string}`) => {
-  return useContractRead({
-    address: USER_MANAGER_ADDRESS,
-    abi: UserManagerABI,
-    functionName: "getUserSubscribedEvents",
+/**
+ * Función para obtener los eventos suscritos de un usuario
+ * @param contractAddress Dirección del contrato UserManager
+ * @param userAddress Dirección del usuario
+ * @returns UseReadContractReturnType<bigint[]> - Hook de wagmi que retorna array de IDs de eventos suscritos
+ */
+export const getUserSubscribedEvents = (
+  contractAddress: Address,
+  userAddress: Address
+): UseReadContractReturnType<bigint[]> => {
+  return useReadContract({
+    address: contractAddress,
+    abi: USER_MANAGER_ABI,
+    functionName: 'getUserSubscribedEvents',
     args: [userAddress],
   });
 };
 
-// Hook para suscribir un usuario a un evento (solo admin)
-export const useSubscribeToEvent = () => {
-  return useWriteContract();
-};
-
-// Hook para desactivar un usuario (solo admin)
-export const useDeactivateUser = () => {
-  return useWriteContract();
-};
-
-// Hook para reactivar un usuario (solo admin)
-export const useReactivateUser = () => {
-  return useWriteContract();
-};
-
-// Hook para otorgar permisos de admin (solo admin)
-export const useGrantAdmin = () => {
-  return useWriteContract();
-};
-
-// Hook para verificar si una dirección es admin
-export const useIsAdmin = (address: `0x${string}`) => {
-  return useContractRead({
-    address: USER_MANAGER_ADDRESS,
-    abi: UserManagerABI,
-    functionName: "admins",
-    args: [address],
+/**
+ * Función para obtener información de un usuario
+ * @param contractAddress Dirección del contrato UserManager
+ * @param userAddress Dirección del usuario
+ * @returns UseReadContractReturnType<User> - Hook de wagmi que retorna la información del usuario
+ */
+export const getUser = (
+  contractAddress: Address,
+  userAddress: Address
+): UseReadContractReturnType<User> => {
+  return useReadContract({
+    address: contractAddress,
+    abi: USER_MANAGER_ABI,
+    functionName: 'getUser',
+    args: [userAddress],
   });
 };
