@@ -69,7 +69,7 @@ type TranslationKey =
   | "unitpointsReward"
   | "subscribe"
   | "subscribed"
-  | "earnPlayGovern"
+  | "earnGovern"
   | "gamifiedReward"
   | "revolutionStartsHere"
   | "builtFor"
@@ -188,7 +188,7 @@ const translations = {
     pleaseLogin: "Please login to subscribe to events.",
 
     // Landing page
-    earnPlayGovern: "Earn. Play. Govern.",
+    earnGovern: "Earn & Govern.",
     gamifiedReward: "A gamified reward platform on Polkadot Asset Hub",
     revolutionStartsHere: "The revolution starts here",
     builtFor: "Built for",
@@ -299,7 +299,7 @@ const translations = {
     pleaseLogin: "Por favor inicia sesión para suscribirte a eventos.",
 
     // Landing page
-    earnPlayGovern: "Gana. Juega. Gobierna.",
+    earnGovern: "Gana. Juega. Gobierna.",
     gamifiedReward:
       "Una plataforma de recompensas gamificada en Polkadot Asset Hub",
     revolutionStartsHere: "La revolución comienza aquí",

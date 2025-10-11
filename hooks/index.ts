@@ -7,7 +7,11 @@ export { useEvents } from "./core/use-events";
 export type { Event, Activity } from "./core/use-events";
 export { ActivityType } from "./core/use-events";
 
-// Contract hooks - prefer direct imports from hooks/contracts-frontend/scripts/*
+// Company hooks
+export { useCompany } from "./company/use-company";
+
+// Contract hooks
+export { useContractInteraction } from "./contracts/use-contract-interaction";
 
 // UI hooks - Shadcn components and utilities
 export { useCustomToast as useToast } from "./core/use-toast";

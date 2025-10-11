@@ -5,7 +5,7 @@ import { usePrivy, useWallets } from '@privy-io/react-auth';
 import { useLogin } from '@privy-io/react-auth';
 import { useAccount, useDisconnect, useSwitchChain } from 'wagmi';
 import { shortenAddress } from "@/lib/web3-utils";
-import { Wallet, LogOut, ChevronDown, Network } from "lucide-react";
+import { Wallet, LogOut, ChevronDown, Network, Copy, ExternalLink, Check, User } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -15,8 +15,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export function ConnectWalletButton() {
+  // State for copy functionality
+  const [copied, setCopied] = useState(false);
+  const router = useRouter();
+  
   // Privy hooks
   const {wallets, ready: walletsReady} = useWallets();
   const { ready, user, authenticated, logout } = usePrivy();
@@ -64,6 +70,19 @@ export function ConnectWalletButton() {
 
   // Get wallet address from Privy wallets
   const walletAddress = wallets && wallets.length > 0 ? wallets[0].address : null;
+
+  // Handler functions for new functionality
+  const handleCopyAddress = async () => {
+    if (walletAddress) {
+      await navigator.clipboard.writeText(walletAddress);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleViewProfile = () => {
+    router.push("/dashboard");
+  };
 
   // Función para desconectar tanto Wagmi como Privy
   const handleDisconnect = async () => {
@@ -145,6 +164,39 @@ export function ConnectWalletButton() {
                 </div>
               </div>
             )}
+
+            
+            {/* Copy Address and View on Explorer Section */}
+            {walletAddress && (
+              <>
+                <DropdownMenuItem
+                  onClick={handleCopyAddress}
+                  className="cursor-pointer"
+                >
+                  {copied ? (
+                    <Check className="mr-2 h-4 w-4 text-green-500" />
+                  ) : (
+                    <Copy className="mr-2 h-4 w-4" />
+                  )}
+                  <span className="flex-1">
+                    {copied ? "Copied!" : "Copy Address"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {shortenAddress(walletAddress)}
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
+            )}
+
+            {/* Dashboard Section */}
+            <DropdownMenuItem
+              onClick={handleViewProfile}
+              className="cursor-pointer"
+            >
+              <User className="mr-2 h-4 w-4" />
+              Dashboard
+            </DropdownMenuItem>
             
             <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
             
