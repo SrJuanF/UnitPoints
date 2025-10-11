@@ -32,13 +32,14 @@ export const subscribeToEvent = (
  * Función para participar en una actividad
  * @param contractAddress Dirección del contrato
  * @param eventId ID del evento
- * @param activityId ID de la actividad
+ * @param activityName ID de la actividad
  * @returns Promise<void> - Transacción para participar en la actividad
  */
 export const participateInActivity = (
   contractAddress: Address,
   eventId: bigint,
-  activityId: bigint
+  activityName: string,
+  support: boolean
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
 
@@ -46,6 +47,6 @@ export const participateInActivity = (
     address: contractAddress,
     abi: TOKEN_ADMINISTRATOR_ABI,
     functionName: "participateInActivity",
-    args: [eventId, activityId],
+    args: [eventId, activityName, support],
   });
 };

@@ -1,62 +1,24 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  images: {
-    unoptimized: true,
-  },
-  webpack: (config, { isServer }) => {
-    // Fallback for Node.js modules in browser
-    config.resolve.fallback = {
-      ...config.resolve.fallback,
-      fs: false,
-      net: false,
-      tls: false,
-      crypto: false,
+  reactStrictMode: true,
+  webpack: (config) => {
+    config.snapshot = {
+      ...(config.snapshot ?? {}),
+      // Add all node_modules to managedPaths, EXCEPT wagmi-connector, next/swc (which show
+      // warnings if added). Allows for hot refresh of changes
+      managedPaths: [
+        /^(.+?[\\/]node_modules[\\/](?!(@privy-io[\\/]wagmi-connector|@next|@swc))(@.+?[\\/])?.+?)[\\/]/,
+      ],
     };
-
-    // Handle React Native async-storage dependency
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      '@react-native-async-storage/async-storage': false,
-    };
-
-    // Ignore React Native specific modules
-    config.externals = config.externals || [];
-    if (!isServer) {
-      config.externals.push({
-        '@react-native-async-storage/async-storage': 'false',
-      });
-    }
-
     return config;
   },
-  async headers() {
-    return [
+  images: {
+    remotePatterns: [
       {
-        source: "/(.*)",
-        headers: [
-          {
-            key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:",
-              "style-src 'self' 'unsafe-inline' blob:",
-              "img-src 'self' data: blob: https:",
-              "font-src 'self' data:",
-              "connect-src 'self' https:",
-              "frame-src 'self'",
-              "object-src 'none'",
-              "base-uri 'self'",
-            ].join("; "),
-          },
-        ],
+        protocol: 'https',
+        hostname: '**',
       },
-    ];
+    ],
   },
 };
 

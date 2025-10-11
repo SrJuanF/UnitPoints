@@ -2,7 +2,7 @@ import type React from "react";
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { Web3Provider } from "@/components/providers/web3-provider";
+import Web3Providers from "@/components/providers/Web3Provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -35,7 +35,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans antialiased" suppressHydrationWarning>
-        <Web3Provider>
+        <Web3Providers>
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
@@ -49,7 +49,7 @@ export default function RootLayout({
               </MotionProvider>
             </LanguageProvider>
           </ThemeProvider>
-        </Web3Provider>
+        </Web3Providers>
       </body>
     </html>
   );

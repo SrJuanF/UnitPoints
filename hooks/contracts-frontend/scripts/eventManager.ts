@@ -9,10 +9,16 @@ import EventManagerABI from "../../contracts-frontend/abis/EventManager.json";
 const EVENT_MANAGER_ABI = EventManagerABI;
 
 export enum ActivityType {
-  ATTENDANCE = 0,
-  VOTE = 1,
-  SURVEY = 2,
-  TASK = 3,
+  REDEEM = 0, 
+  EARN = 1, 
+  VOTE = 2 
+}
+
+export enum ProposalType {
+  GENERAL = 0,
+  SECTOR = 1,
+  TOKEN_MINT = 2,
+  PARAMETER = 3
 }
 
 export interface Event {
@@ -76,6 +82,11 @@ export const createEvent = (
  * @param activityType Tipo de actividad
  * @param pointsReward Puntos de recompensa
  * @param maxParticipants Máximo de participantes
+ * @param proposalType Tipo de propuesta
+ * @param votingPeriod Período de votación
+ * @param minVotingPower Poder de voto mínimo
+ * @param quorumThreshold Umbral de quorum
+ * @param approvalThreshold Umbral de aprobación
  * @returns Promise<void> - Transacción para agregar la actividad
  */
 export const addActivity = (
@@ -85,7 +96,12 @@ export const addActivity = (
   description: string,
   activityType: ActivityType,
   pointsReward: bigint,
-  maxParticipants: bigint
+  maxParticipants: bigint,
+  proposalType: ProposalType,
+  votingPeriod: bigint,
+  minVotingPower: bigint,
+  quorumThreshold: bigint,
+  approvalThreshold: bigint,
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
 
@@ -100,6 +116,11 @@ export const addActivity = (
       activityType,
       pointsReward,
       maxParticipants,
+      proposalType,
+      votingPeriod,
+      minVotingPower,
+      quorumThreshold,
+      approvalThreshold,
     ],
   });
 };
@@ -126,19 +147,19 @@ export const getEventInfo = (
  * Función para obtener información de una actividad
  * @param contractAddress Dirección del contrato EventManager
  * @param eventId ID del evento
- * @param activityId ID de la actividad
+ * @param activityName ID de la actividad
  * @returns UseReadContractReturnType<[string, string, bigint]> - Hook de wagmi que retorna la información de la actividad
  */
 export const getActivityInfo = (
   contractAddress: Address,
   eventId: bigint,
-  activityId: bigint
+  activityName: string
 ): UseReadContractReturnType<[string, string, bigint]> => {
   return useReadContract({
     address: contractAddress,
     abi: EVENT_MANAGER_ABI,
     functionName: "getActivityInfo",
-    args: [eventId, activityId],
+    args: [eventId, activityName],
   });
 };
 

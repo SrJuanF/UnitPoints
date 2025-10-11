@@ -1,152 +1,83 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
-import { useAccount } from "wagmi";
-import { useCallback, useMemo } from "react";
-import { CONTRACT_ADDRESSES } from "@/hooks/contracts-frontend/addresses";
-import * as UserManager from "@/hooks/contracts-frontend/scripts/userManager";
+import { useCallback, useState } from "react";
 
 /**
- * Enhanced authentication hook using Privy
- * Provides a unified interface for authentication across the application
- * Maintains compatibility with existing components while leveraging Privy's features
+ * Mock authentication hook for development
+ * Provides mock values for all authentication-related functionality
+ * This replaces the Privy implementation temporarily for testing
  */
 export function useAuth() {
-  const { ready, authenticated, user, login, logout: privyLogout } = usePrivy();
-  const { address } = useAccount();
-  // On-chain: check if the connected wallet is registered via scripts
-  const reg = address
-    ? UserManager.isUserRegistered(
-        CONTRACT_ADDRESSES.userManager,
-        address as `0x${string}`
-      )
-    : ({} as any);
+  // Mock state - you can modify these values as needed for testing
+  const [mockAuthenticated, setMockAuthenticated] = useState(true);
+  
+  // Mock user object with all properties used across the application
+  const mockUser = {
+    id: "mock-user-123",
+    name: "Usuario Demo",
+    email: "demo@unitpoints.com",
+    walletAddress: "0x1234567890123456789012345678901234567890",
+    role: "user", // Can be "user" or "company"
+    createdAt: new Date().toISOString(),
+    linkedAccounts: [],
+  };
 
-  // Create a user object that matches the expected interface
-  const authUser = useMemo(() => {
-    if (!authenticated || !user) return null;
+  // Mock functions
+  const mockLogin = useCallback(async () => {
+    console.log("Mock login called");
+    setMockAuthenticated(true);
+  }, []);
 
-    // Extract user information from Privy user object
-    const walletAddress = user.wallet?.address || address || null;
-    const email = user.email?.address || null;
-    const userId = user.id;
+  const mockLogout = useCallback(async () => {
+    console.log("Mock logout called");
+    setMockAuthenticated(false);
+  }, []);
 
-    // Determine user role based on available data
-    // This can be enhanced with actual role management from your backend
-    let role = "user"; // default role
+  const mockRegisterOnChain = useCallback(async () => {
+    console.log("Mock registerOnChain called");
+    // Simulate async operation
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }, []);
 
-    // You can implement role detection logic here based on:
-    // - User metadata from Privy
-    // - Backend API calls
-    // - Smart contract queries
-    // For now, we'll use a simple default
-
+  const mockGetAuthStatus = useCallback(() => {
     return {
-      id: userId,
-      name: email?.split("@")[0] || `User ${userId.slice(0, 8)}`, // Generate name from email or ID
-      email,
-      walletAddress,
-      role,
-      // Add any additional user properties your app expects
-      createdAt: user.createdAt,
-      linkedAccounts: user.linkedAccounts,
+      ready: true,
+      authenticated: mockAuthenticated,
+      user: mockAuthenticated ? mockUser : null,
+      hasWallet: true,
+      hasEmail: true,
+      walletType: "external" as const,
+      onchainRegistered: true,
+      checkingRegistration: false,
     };
-  }, [authenticated, user, address]);
+  }, [mockAuthenticated]);
 
-  // Enhanced logout function
-  const logout = useCallback(async () => {
-    try {
-      await privyLogout();
-    } catch (error) {
-      console.error("Logout failed:", error);
-      throw error;
-    }
-  }, [privyLogout]);
-
-  // Login function that opens Privy's authentication modal
-  const loginWithPrivy = useCallback(async () => {
-    try {
-      await login();
-    } catch (error) {
-      console.error("Login failed:", error);
-      throw error;
-    }
-  }, [login]);
-
-  // Register the currently connected wallet on-chain (UserRegistry)
-  const registerOnChain = useCallback(async () => {
-    if (!address) throw new Error("No wallet connected");
-    if (!CONTRACT_ADDRESSES.userManager)
-      throw new Error("userManager address not configured");
-
-    await UserManager.registerUser(CONTRACT_ADDRESSES.userManager);
-    try {
-      await reg.refetch?.();
-    } catch {}
-  }, [address, reg?.refetch]);
-
-  // Check if user is authenticated
-  const isAuthenticated = authenticated && !!user;
-
-  // Check if Privy is ready
-  const isReady = ready;
-
-  // Get authentication status
-  const getAuthStatus = useCallback(() => {
-    return {
-      ready: isReady,
-      authenticated: isAuthenticated,
-      user: authUser,
-      hasWallet: !!user?.wallet?.address,
-      hasEmail: !!user?.email?.address,
-      walletType:
-        user?.wallet?.walletClientType === "privy" ? "embedded" : "external",
-      onchainRegistered: Boolean(reg?.data),
-      checkingRegistration: Boolean(reg?.isLoading),
-    };
-  }, [isReady, isAuthenticated, authUser, user, reg?.data, reg?.isLoading]);
-
-  // Sign message for authentication (if needed for backend verification)
-  const signAuthMessage = useCallback(
-    async (message: string) => {
-      if (!user?.wallet) {
-        throw new Error("No wallet connected for signing");
-      }
-
-      try {
-        // This would use Privy's signing functionality
-        // For now, we'll return a placeholder
-        console.log("Signing auth message:", message);
-        return `signed_${message}_${Date.now()}`;
-      } catch (error) {
-        console.error("Failed to sign message:", error);
-        throw error;
-      }
-    },
-    [user]
-  );
+  const mockSignAuthMessage = useCallback(async (message: string) => {
+    console.log("Mock signAuthMessage called with:", message);
+    return `mock_signed_${message}_${Date.now()}`;
+  }, []);
 
   return {
     // Core authentication state
-    user: authUser,
-    isAuthenticated,
-    ready: isReady,
+    user: mockAuthenticated ? mockUser : null,
+    isAuthenticated: mockAuthenticated,
+    ready: true,
 
     // Authentication actions
-    login: loginWithPrivy,
-    logout,
-    registerOnChain,
-    registeringOnChain: Boolean(reg?.isFetching),
+    login: mockLogin,
+    logout: mockLogout,
+    registerOnChain: mockRegisterOnChain,
+    registeringOnChain: false,
 
     // Additional utilities
-    getAuthStatus,
-    signAuthMessage,
-    onchainRegistered: Boolean(reg?.data),
-    checkingRegistration: Boolean(reg?.isLoading),
+    getAuthStatus: mockGetAuthStatus,
+    signAuthMessage: mockSignAuthMessage,
+    onchainRegistered: true,
+    checkingRegistration: false,
 
-    // Privy-specific data (for advanced usage)
-    privyUser: user,
-    privyReady: ready,
-    privyAuthenticated: authenticated,
+    // Privy-specific data (for advanced usage) - mock values
+    privyUser: mockAuthenticated ? mockUser : null,
+    privyReady: true,
+    privyAuthenticated: mockAuthenticated,
   };
 }

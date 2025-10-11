@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
-import { ConnectWalletButton } from "@/components/connect-wallet-button";
+import { ConnectWalletButton } from "@/components/wallet/connect-wallet-button";
 import { useLanguage } from "@/components/providers/language-provider";
 import {
   Coins,
