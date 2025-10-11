@@ -1,6 +1,10 @@
-import { useReadContract, useWriteContract, UseReadContractReturnType } from 'wagmi';
-import { Address } from 'viem';
-import TokenAdministratorABI from '../abis/TokenAdministrator.json';
+import {
+  useReadContract,
+  useWriteContract,
+  UseReadContractReturnType,
+} from "wagmi";
+import { Address } from "viem";
+import TokenAdministratorABI from "../../../contracts-frontend/abis/TokenAdministrator.json";
 
 const TOKEN_ADMINISTRATOR_ABI = TokenAdministratorABI;
 
@@ -15,11 +19,11 @@ export const subscribeToEvent = (
   eventId: bigint
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: TOKEN_ADMINISTRATOR_ABI,
-    functionName: 'subscribeToEvent',
+    functionName: "subscribeToEvent",
     args: [eventId],
   });
 };
@@ -37,13 +41,11 @@ export const participateInActivity = (
   activityId: bigint
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: TOKEN_ADMINISTRATOR_ABI,
-    functionName: 'participateInActivity',
+    functionName: "participateInActivity",
     args: [eventId, activityId],
   });
 };
-
-

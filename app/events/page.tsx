@@ -18,6 +18,9 @@ import { Calendar, Search, Trophy } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/components/providers/language-provider";
+import { CONTRACT_ADDRESSES } from "@/hooks/contracts-frontend/addresses";
+import * as UserManager from "@/hooks/contracts-frontend/scripts/userManager";
+import { useAccount } from "wagmi";
 
 export default function EventsPage() {
   const { t } = useLanguage();
@@ -25,7 +28,8 @@ export default function EventsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [subscribing, setSubscribing] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-  
+  const { address } = useAccount();
+
   // Mock events data for now
   const events = [
     {
@@ -34,11 +38,11 @@ export default function EventsPage() {
       description: "Join our blockchain hackathon and win amazing prizes!",
       company: "0x123...",
       startDate: Date.now() / 1000,
-      endDate: (Date.now() / 1000) + 86400 * 7,
+      endDate: Date.now() / 1000 + 86400 * 7,
       isActive: true,
       image: "/community-event.png",
-      totalRewards: 1000
-    }
+      totalRewards: 1000,
+    },
   ];
 
   const displayEvents =
@@ -65,8 +69,12 @@ export default function EventsPage() {
 
     setSubscribing(eventId);
     try {
-      // TODO: Implement subscribe using wagmi hooks
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await UserManager.subscribeToEvent(
+        CONTRACT_ADDRESSES.userManager,
+        BigInt(eventId),
+        (address ||
+          "0x0000000000000000000000000000000000000000") as `0x${string}`
+      );
       alert("Successfully subscribed to event!");
     } catch (error) {
       console.error("Error subscribing:", error);

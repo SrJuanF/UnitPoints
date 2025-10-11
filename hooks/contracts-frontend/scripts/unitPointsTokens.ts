@@ -1,6 +1,10 @@
-import { useReadContract, useWriteContract, UseReadContractReturnType } from 'wagmi';
-import { Address } from 'viem';
-import UnitPointsTokensABI from '../abis/UnitPointsTokens.json';
+import {
+  useReadContract,
+  useWriteContract,
+  UseReadContractReturnType,
+} from "wagmi";
+import { Address } from "viem";
+import UnitPointsTokensABI from "../abis/UnitPointsTokens.json";
 
 const UNITPOINTS_TOKENS_ABI = UnitPointsTokensABI;
 
@@ -9,11 +13,13 @@ const UNITPOINTS_TOKENS_ABI = UnitPointsTokensABI;
  * @param contractAddress Dirección del contrato UnitpointsTokens
  * @returns UseReadContractReturnType<string> - Hook de wagmi que retorna el nombre del token
  */
-export const name = (contractAddress: Address): UseReadContractReturnType<string> => {
+export const name = (
+  contractAddress: Address
+): UseReadContractReturnType<string> => {
   return useReadContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'name',
+    functionName: "name",
   });
 };
 
@@ -22,11 +28,13 @@ export const name = (contractAddress: Address): UseReadContractReturnType<string
  * @param contractAddress Dirección del contrato UnitpointsTokens
  * @returns UseReadContractReturnType<string> - Hook de wagmi que retorna el símbolo del token
  */
-export const symbol = (contractAddress: Address): UseReadContractReturnType<string> => {
+export const symbol = (
+  contractAddress: Address
+): UseReadContractReturnType<string> => {
   return useReadContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'symbol',
+    functionName: "symbol",
   });
 };
 
@@ -35,11 +43,13 @@ export const symbol = (contractAddress: Address): UseReadContractReturnType<stri
  * @param contractAddress Dirección del contrato UnitpointsTokens
  * @returns UseReadContractReturnType<number> - Hook de wagmi que retorna los decimales del token
  */
-export const decimals = (contractAddress: Address): UseReadContractReturnType<number> => {
+export const decimals = (
+  contractAddress: Address
+): UseReadContractReturnType<number> => {
   return useReadContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'decimals',
+    functionName: "decimals",
   });
 };
 
@@ -48,11 +58,13 @@ export const decimals = (contractAddress: Address): UseReadContractReturnType<nu
  * @param contractAddress Dirección del contrato UnitpointsTokens
  * @returns UseReadContractReturnType<bigint> - Hook de wagmi que retorna el suministro total
  */
-export const totalSupply = (contractAddress: Address): UseReadContractReturnType<bigint> => {
+export const totalSupply = (
+  contractAddress: Address
+): UseReadContractReturnType<bigint> => {
   return useReadContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'totalSupply',
+    functionName: "totalSupply",
   });
 };
 
@@ -69,7 +81,7 @@ export const balanceOf = (
   return useReadContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'balanceOf',
+    functionName: "balanceOf",
     args: [account],
   });
 };
@@ -89,7 +101,7 @@ export const allowance = (
   return useReadContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'allowance',
+    functionName: "allowance",
     args: [owner, spender],
   });
 };
@@ -99,11 +111,13 @@ export const allowance = (
  * @param contractAddress Dirección del contrato UnitpointsTokens
  * @returns UseReadContractReturnType<string> - Hook de wagmi que retorna la descripción del sector
  */
-export const sectorDescription = (contractAddress: Address): UseReadContractReturnType<string> => {
+export const sectorDescription = (
+  contractAddress: Address
+): UseReadContractReturnType<string> => {
   return useReadContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'sectorDescription',
+    functionName: "sectorDescription",
   });
 };
 
@@ -120,11 +134,11 @@ export const transfer = (
   amount: bigint
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'transfer',
+    functionName: "transfer",
     args: [to, amount],
   });
 };
@@ -142,11 +156,11 @@ export const approve = (
   amount: bigint
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'approve',
+    functionName: "approve",
     args: [spender, amount],
   });
 };
@@ -166,11 +180,11 @@ export const transferFrom = (
   amount: bigint
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: UNITPOINTS_TOKENS_ABI,
-    functionName: 'transferFrom',
+    functionName: "transferFrom",
     args: [from, to, amount],
   });
 };

@@ -1,15 +1,18 @@
-import { useReadContract, useWriteContract, UseReadContractReturnType } from 'wagmi';
-import { Address } from 'viem';
-import EventManagerABI from '../abis/EventManager.json';
+import {
+  useReadContract,
+  useWriteContract,
+  UseReadContractReturnType,
+} from "wagmi";
+import { Address } from "viem";
+import EventManagerABI from "../../contracts-frontend/abis/EventManager.json";
 
 const EVENT_MANAGER_ABI = EventManagerABI;
-
 
 export enum ActivityType {
   ATTENDANCE = 0,
   VOTE = 1,
   SURVEY = 2,
-  TASK = 3
+  TASK = 3,
 }
 
 export interface Event {
@@ -55,11 +58,11 @@ export const createEvent = (
   endDate: bigint
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: EVENT_MANAGER_ABI,
-    functionName: 'createEvent',
+    functionName: "createEvent",
     args: [name, description, sectorId, startDate, endDate],
   });
 };
@@ -85,12 +88,19 @@ export const addActivity = (
   maxParticipants: bigint
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: EVENT_MANAGER_ABI,
-    functionName: 'addActivity',
-    args: [eventId, name, description, activityType, pointsReward, maxParticipants],
+    functionName: "addActivity",
+    args: [
+      eventId,
+      name,
+      description,
+      activityType,
+      pointsReward,
+      maxParticipants,
+    ],
   });
 };
 
@@ -107,7 +117,7 @@ export const getEventInfo = (
   return useReadContract({
     address: contractAddress,
     abi: EVENT_MANAGER_ABI,
-    functionName: 'getEventInfo',
+    functionName: "getEventInfo",
     args: [eventId],
   });
 };
@@ -127,7 +137,7 @@ export const getActivityInfo = (
   return useReadContract({
     address: contractAddress,
     abi: EVENT_MANAGER_ABI,
-    functionName: 'getActivityInfo',
+    functionName: "getActivityInfo",
     args: [eventId, activityId],
   });
 };
@@ -145,13 +155,10 @@ export const getEventActivities = (
   return useReadContract({
     address: contractAddress,
     abi: EVENT_MANAGER_ABI,
-    functionName: 'getEventActivities',
+    functionName: "getEventActivities",
     args: [eventId],
   });
 };
-
-
-
 
 /**
  * Función para obtener un evento específico
@@ -166,7 +173,7 @@ export const events = (
   return useReadContract({
     address: contractAddress,
     abi: EVENT_MANAGER_ABI,
-    functionName: 'events',
+    functionName: "events",
     args: [eventId],
   });
 };

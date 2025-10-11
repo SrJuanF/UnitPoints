@@ -1,6 +1,6 @@
-import { useReadContract, useWriteContract, UseReadContractReturnType } from 'wagmi';
-import { Address } from 'viem';
-import UserManagerABI from '../abis/UserManager.json';
+import { useReadContract, useWriteContract } from "wagmi";
+import { Address } from "viem";
+import UserManagerABI from "../abis/UserManager.json";
 
 const USER_MANAGER_ABI = UserManagerABI;
 
@@ -21,11 +21,11 @@ export interface User {
 export const isUserRegistered = (
   contractAddress: Address,
   userAddress: Address
-): UseReadContractReturnType<boolean> => {
+) => {
   return useReadContract({
     address: contractAddress,
     abi: USER_MANAGER_ABI,
-    functionName: 'isUserRegistered',
+    functionName: "isUserRegistered",
     args: [userAddress],
   });
 };
@@ -37,18 +37,13 @@ export const isUserRegistered = (
  * @param email Email del usuario
  * @returns Promise<void> - Transacción para registrar el usuario
  */
-export const registerUser = (
-  contractAddress: Address,
-  name: string,
-  email: string
-): Promise<void> => {
-  const { writeContract } = useWriteContract();
-  
-  return writeContract({
+export const registerUser = (contractAddress: Address) => {
+  const { writeContractAsync } = useWriteContract();
+  return writeContractAsync({
     address: contractAddress,
     abi: USER_MANAGER_ABI,
-    functionName: 'registerUser',
-    args: [name, email],
+    functionName: "registerUser",
+    args: [],
   });
 };
 
@@ -63,11 +58,11 @@ export const isUserSubscribed = (
   contractAddress: Address,
   userAddress: Address,
   eventId: bigint
-): UseReadContractReturnType<boolean> => {
+) => {
   return useReadContract({
     address: contractAddress,
     abi: USER_MANAGER_ABI,
-    functionName: 'isUserSubscribed',
+    functionName: "isUserSubscribed",
     args: [userAddress, eventId],
   });
 };
@@ -81,11 +76,11 @@ export const isUserSubscribed = (
 export const getUserSubscribedEvents = (
   contractAddress: Address,
   userAddress: Address
-): UseReadContractReturnType<bigint[]> => {
+) => {
   return useReadContract({
     address: contractAddress,
     abi: USER_MANAGER_ABI,
-    functionName: 'getUserSubscribedEvents',
+    functionName: "getUserSubscribedEvents",
     args: [userAddress],
   });
 };
@@ -96,14 +91,31 @@ export const getUserSubscribedEvents = (
  * @param userAddress Dirección del usuario
  * @returns UseReadContractReturnType<User> - Hook de wagmi que retorna la información del usuario
  */
-export const getUser = (
-  contractAddress: Address,
-  userAddress: Address
-): UseReadContractReturnType<User> => {
+export const getUser = (contractAddress: Address, userAddress: Address) => {
   return useReadContract({
     address: contractAddress,
     abi: USER_MANAGER_ABI,
-    functionName: 'getUser',
+    functionName: "getUser",
     args: [userAddress],
+  });
+};
+
+/**
+ * Suscribirse a un evento
+ * @param contractAddress Dirección del contrato UserManager
+ * @param eventId ID del evento
+ * @param userAddress Dirección del usuario (según ABI subscribeToEvent(uint256,address))
+ */
+export const subscribeToEvent = (
+  contractAddress: Address,
+  eventId: bigint,
+  userAddress: Address
+) => {
+  const { writeContractAsync } = useWriteContract();
+  return writeContractAsync({
+    address: contractAddress,
+    abi: USER_MANAGER_ABI,
+    functionName: "subscribeToEvent",
+    args: [eventId, userAddress],
   });
 };

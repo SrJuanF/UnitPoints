@@ -17,6 +17,7 @@ import {
 import { useToast } from "@/hooks";
 import { Navbar } from "@/components/navbar";
 import { Mail, ArrowRight } from "lucide-react";
+import { useAuth } from "@/hooks";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -25,14 +26,37 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const { login, registerOnChain, onchainRegistered, isAuthenticated } =
+    useAuth();
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Coming Soon",
-      description:
-        "Email signup will be available when the backend API is running.",
-    });
+    setLoading(true);
+    try {
+      // Ensure Privy auth modal is shown
+      if (!isAuthenticated) {
+        await login();
+      }
+
+      // Register wallet on-chain if not already
+      if (!onchainRegistered) {
+        await registerOnChain();
+      }
+
+      toast({
+        title: "Welcome to UnitPoints",
+        description: "Your wallet is registered on-chain.",
+      });
+      router.push("/dashboard");
+    } catch (err: any) {
+      toast({
+        title: "Signup failed",
+        description: err?.message || "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -8,12 +8,26 @@ import { sepolia, hardhat } from "wagmi/chains";
 
 export function Web3Provider({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient();
+  
+  const privyAppId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
+  
+  // If no valid Privy app ID, render without Privy
+  if (!privyAppId || privyAppId === "your-privy-app-id") {
+    console.warn("NEXT_PUBLIC_PRIVY_APP_ID is not set. Privy features will be disabled.");
+    return (
+      <QueryClientProvider client={queryClient}>
+        <WagmiProvider config={config}>{children}</WagmiProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  // Render PrivyProvider on both server and client
+  // Privy handles SSR internally, hydration warnings are suppressed in layout
   return (
     <PrivyProvider
-      appId={process.env.NEXT_PUBLIC_PRIVY_APP_ID || "your-privy-app-id"}
+      appId={privyAppId}
       clientId={process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID}
       config={{
-        // Configure appearance
         appearance: {
           walletChainType: "ethereum-only",
           theme: "light",
@@ -25,9 +39,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
             "rainbow",
             "wallet_connect",
           ],
-          //logo: 'https://your-domain.com/logo.png',
         },
-        // Configure login methods - only email for now to avoid wallet conflicts
         loginMethods: ["email", "wallet"],
         embeddedWallets: {
           ethereum: {

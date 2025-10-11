@@ -3,6 +3,8 @@
 import { usePrivy } from "@privy-io/react-auth";
 import { useAccount } from "wagmi";
 import { useCallback, useMemo } from "react";
+import { CONTRACT_ADDRESSES } from "@/hooks/contracts-frontend/addresses";
+import * as UserManager from "@/hooks/contracts-frontend/scripts/userManager";
 
 /**
  * Enhanced authentication hook using Privy
@@ -12,6 +14,13 @@ import { useCallback, useMemo } from "react";
 export function useAuth() {
   const { ready, authenticated, user, login, logout: privyLogout } = usePrivy();
   const { address } = useAccount();
+  // On-chain: check if the connected wallet is registered via scripts
+  const reg = address
+    ? UserManager.isUserRegistered(
+        CONTRACT_ADDRESSES.userManager,
+        address as `0x${string}`
+      )
+    : ({} as any);
 
   // Create a user object that matches the expected interface
   const authUser = useMemo(() => {
@@ -25,7 +34,7 @@ export function useAuth() {
     // Determine user role based on available data
     // This can be enhanced with actual role management from your backend
     let role = "user"; // default role
-    
+
     // You can implement role detection logic here based on:
     // - User metadata from Privy
     // - Backend API calls
@@ -64,6 +73,18 @@ export function useAuth() {
     }
   }, [login]);
 
+  // Register the currently connected wallet on-chain (UserRegistry)
+  const registerOnChain = useCallback(async () => {
+    if (!address) throw new Error("No wallet connected");
+    if (!CONTRACT_ADDRESSES.userManager)
+      throw new Error("userManager address not configured");
+
+    await UserManager.registerUser(CONTRACT_ADDRESSES.userManager);
+    try {
+      await reg.refetch?.();
+    } catch {}
+  }, [address, reg?.refetch]);
+
   // Check if user is authenticated
   const isAuthenticated = authenticated && !!user;
 
@@ -78,9 +99,12 @@ export function useAuth() {
       user: authUser,
       hasWallet: !!user?.wallet?.address,
       hasEmail: !!user?.email?.address,
-      walletType: user?.wallet?.walletClientType === "privy" ? "embedded" : "external",
+      walletType:
+        user?.wallet?.walletClientType === "privy" ? "embedded" : "external",
+      onchainRegistered: Boolean(reg?.data),
+      checkingRegistration: Boolean(reg?.isLoading),
     };
-  }, [isReady, isAuthenticated, authUser, user]);
+  }, [isReady, isAuthenticated, authUser, user, reg?.data, reg?.isLoading]);
 
   // Sign message for authentication (if needed for backend verification)
   const signAuthMessage = useCallback(
@@ -107,15 +131,19 @@ export function useAuth() {
     user: authUser,
     isAuthenticated,
     ready: isReady,
-    
+
     // Authentication actions
     login: loginWithPrivy,
     logout,
-    
+    registerOnChain,
+    registeringOnChain: Boolean(reg?.isFetching),
+
     // Additional utilities
     getAuthStatus,
     signAuthMessage,
-    
+    onchainRegistered: Boolean(reg?.data),
+    checkingRegistration: Boolean(reg?.isLoading),
+
     // Privy-specific data (for advanced usage)
     privyUser: user,
     privyReady: ready,

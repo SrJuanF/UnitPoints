@@ -1,6 +1,11 @@
-import { useReadContract, useWriteContract, UseReadContractReturnType, UseWriteContractReturnType } from 'wagmi';
-import { Address } from 'viem';
-import CompanyManagerABI from '../abis/CompanyManager.json';
+import {
+  useReadContract,
+  useWriteContract,
+  UseReadContractReturnType,
+  UseWriteContractReturnType,
+} from "wagmi";
+import { Address } from "viem";
+import CompanyManagerABI from "../../contracts-frontend/abis/CompanyManager.json";
 
 const COMPANY_MANAGER_ABI = CompanyManagerABI;
 
@@ -25,7 +30,7 @@ export const isActiveCompany = (
   return useReadContract({
     address: contractAddress,
     abi: COMPANY_MANAGER_ABI,
-    functionName: 'isActiveCompany',
+    functionName: "isActiveCompany",
     args: [companyAddress],
   });
 };
@@ -43,11 +48,11 @@ export const registerCompany = (
   description: string
 ): Promise<void> => {
   const { writeContract } = useWriteContract();
-  
+
   return writeContract({
     address: contractAddress,
     abi: COMPANY_MANAGER_ABI,
-    functionName: 'registerCompany',
+    functionName: "registerCompany",
     args: [name, description],
   });
 };
@@ -65,7 +70,7 @@ export const getCompany = (
   return useReadContract({
     address: contractAddress,
     abi: COMPANY_MANAGER_ABI,
-    functionName: 'getCompany',
+    functionName: "getCompany",
     args: [companyAddress],
   });
 };
@@ -83,7 +88,7 @@ export const getCompanyEvents = (
   return useReadContract({
     address: contractAddress,
     abi: COMPANY_MANAGER_ABI,
-    functionName: 'getCompanyEvents',
+    functionName: "getCompanyEvents",
     args: [companyAddress],
   });
 };

@@ -1,12 +1,12 @@
 // Enhanced wallet hook with Privy + wagmi integration
 "use client";
 
-import { 
-  usePrivy, 
-  useSendTransaction, 
+import {
+  usePrivy,
+  useSendTransaction,
   useWallets,
   useCreateWallet,
-  ConnectedWallet 
+  ConnectedWallet,
 } from "@privy-io/react-auth";
 import { useSetActiveWallet } from "@privy-io/wagmi";
 import { useAccount, useChainId } from "wagmi";
@@ -178,13 +178,16 @@ export function useWallet() {
   }, [activeWallet]);
 
   // Switch active wallet
-  const switchWallet = useCallback(async (walletAddress: string) => {
-    const targetWallet = wallets.find(w => w.address === walletAddress);
-    if (!targetWallet) {
-      throw new Error("Wallet not found");
-    }
-    await setActiveWallet(targetWallet);
-  }, [wallets, setActiveWallet]);
+  const switchWallet = useCallback(
+    async (walletAddress: string) => {
+      const targetWallet = wallets.find((w) => w.address === walletAddress);
+      if (!targetWallet) {
+        throw new Error("Wallet not found");
+      }
+      await setActiveWallet(targetWallet);
+    },
+    [wallets, setActiveWallet]
+  );
 
   // Create new embedded wallet
   const createEmbeddedWallet = useCallback(async () => {
