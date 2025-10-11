@@ -1,12 +1,20 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 interface PrivyReadyContextType {
   isReady: boolean;
 }
 
-const PrivyReadyContext = createContext<PrivyReadyContextType>({ isReady: false });
+const PrivyReadyContext = createContext<PrivyReadyContextType>({
+  isReady: false,
+});
 
 export function PrivyReadyProvider({ children }: { children: ReactNode }) {
   const [isReady, setIsReady] = useState(false);

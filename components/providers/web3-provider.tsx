@@ -8,12 +8,14 @@ import { sepolia, hardhat } from "wagmi/chains";
 
 export function Web3Provider({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient();
-  
+
   const privyAppId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
-  
+
   // If no valid Privy app ID, render without Privy
   if (!privyAppId || privyAppId === "your-privy-app-id") {
-    console.warn("NEXT_PUBLIC_PRIVY_APP_ID is not set. Privy features will be disabled.");
+    console.warn(
+      "NEXT_PUBLIC_PRIVY_APP_ID is not set. Privy features will be disabled."
+    );
     return (
       <QueryClientProvider client={queryClient}>
         <WagmiProvider config={config}>{children}</WagmiProvider>

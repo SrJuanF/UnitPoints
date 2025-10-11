@@ -35,21 +35,21 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans antialiased" suppressHydrationWarning>
-      <Web3Provider>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange={false}
-        >
-          <LanguageProvider>
-            <MotionProvider>
-              {children}
-              <Toaster />
-            </MotionProvider>
-          </LanguageProvider>
-        </ThemeProvider>
-      </Web3Provider>
+        <Web3Provider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange={false}
+          >
+            <LanguageProvider>
+              <MotionProvider>
+                {children}
+                <Toaster />
+              </MotionProvider>
+            </LanguageProvider>
+          </ThemeProvider>
+        </Web3Provider>
       </body>
     </html>
   );

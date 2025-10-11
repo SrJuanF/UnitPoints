@@ -6,7 +6,10 @@ import { CONTRACT_ADDRESSES } from "@/hooks/contracts-frontend/addresses";
 import * as EventManager from "@/hooks/contracts-frontend/scripts/eventManager";
 
 // Re-export types for convenience
-export type { Event, Activity } from "@/hooks/contracts-frontend/scripts/eventManager";
+export type {
+  Event,
+  Activity,
+} from "@/hooks/contracts-frontend/scripts/eventManager";
 export { ActivityType } from "@/hooks/contracts-frontend/scripts/eventManager";
 
 /**

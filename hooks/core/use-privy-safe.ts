@@ -23,11 +23,13 @@ export function usePrivySafe(): PrivyInterface {
   useEffect(() => {
     setMounted(true);
     // Dynamically import Privy only on client
-    import("@privy-io/react-auth").then((module) => {
-      setPrivyModule(module);
-    }).catch(() => {
-      console.warn("Failed to load Privy module");
-    });
+    import("@privy-io/react-auth")
+      .then((module) => {
+        setPrivyModule(module);
+      })
+      .catch(() => {
+        console.warn("Failed to load Privy module");
+      });
   }, []);
 
   // If not mounted or module not loaded, return defaults
