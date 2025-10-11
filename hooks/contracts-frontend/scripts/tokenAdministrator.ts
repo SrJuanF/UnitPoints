@@ -1,51 +1,51 @@
-import {
-  useReadContract,
-  useWriteContract,
-  UseReadContractReturnType,
-} from "wagmi";
-import { Address } from "viem";
-import TokenAdministratorABI from "../../../contracts-frontend/abis/TokenAdministrator.json";
+import { useReadContract, useWriteContract } from "wagmi";
+import { Address, Abi } from "viem";
+import TokenAdministratorABI from "../abis/TokenAdministrator.json";
 
-const TOKEN_ADMINISTRATOR_ABI = TokenAdministratorABI;
+const TOKEN_ADMINISTRATOR_ABI = TokenAdministratorABI as Abi;
 
 /**
- * Función para suscribirse a un evento
- * @param contractAddress Dirección del contrato
- * @param eventId ID del evento
- * @returns Promise<void> - Transacción para suscribirse al evento
+ * Hook para suscribirse a un evento
+ * @returns Objeto con la función subscribeToEvent y estados
  */
-export const subscribeToEvent = (
-  contractAddress: Address,
-  eventId: bigint
-): Promise<void> => {
-  const { writeContract } = useWriteContract();
+export const useSubscribeToEvent = () => {
+  const { writeContractAsync, ...rest } = useWriteContract();
 
-  return writeContract({
-    address: contractAddress,
-    abi: TOKEN_ADMINISTRATOR_ABI,
-    functionName: "subscribeToEvent",
-    args: [eventId],
-  });
+  const subscribeToEvent = async (
+    contractAddress: Address,
+    eventId: bigint
+  ) => {
+    return await writeContractAsync({
+      address: contractAddress,
+      abi: TOKEN_ADMINISTRATOR_ABI,
+      functionName: "subscribeToEvent",
+      args: [eventId],
+    });
+  };
+
+  return { subscribeToEvent, ...rest };
 };
 
 /**
- * Función para participar en una actividad
- * @param contractAddress Dirección del contrato
- * @param eventId ID del evento
- * @param activityId ID de la actividad
- * @returns Promise<void> - Transacción para participar en la actividad
+ * Hook para participar en una actividad
+ * @returns Objeto con la función participateInActivity y estados
  */
-export const participateInActivity = (
-  contractAddress: Address,
-  eventId: bigint,
-  activityId: bigint
-): Promise<void> => {
-  const { writeContract } = useWriteContract();
+export const useParticipateInActivity = () => {
+  const { writeContractAsync, ...rest } = useWriteContract();
 
-  return writeContract({
-    address: contractAddress,
-    abi: TOKEN_ADMINISTRATOR_ABI,
-    functionName: "participateInActivity",
-    args: [eventId, activityId],
-  });
+  const participateInActivity = async (
+    contractAddress: Address,
+    eventId: bigint,
+    activityName: string,
+    support: boolean
+  ) => {
+    return await writeContractAsync({
+      address: contractAddress,
+      abi: TOKEN_ADMINISTRATOR_ABI,
+      functionName: "participateInActivity",
+      args: [eventId, activityName, support],
+    });
+  };
+
+  return { participateInActivity, ...rest };
 };

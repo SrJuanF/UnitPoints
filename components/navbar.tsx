@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
-import { ConnectWalletButton } from "@/components/connect-wallet-button";
+import {
+  PrivyUserButton,
+  PrivyLoginButton,
+} from "@/components/auth/privy-user-button";
 import { useLanguage } from "@/components/providers/language-provider";
 import {
   Coins,
@@ -15,32 +19,22 @@ import {
   ArrowLeftRight,
   Users,
   BookOpen,
-  LogIn,
-  LogOut,
-  User,
-  Building2,
-  Settings,
   Calendar,
+  Building2,
+  Loader2,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout, isCheckingCompanyRole } = useAuth();
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   // Check if user is on company onboarding flow
-  const isOnCompanyOnboarding = pathname?.includes('/company/onboarding') || false;
+  const isOnCompanyOnboarding =
+    pathname?.includes("/company/onboarding") || false;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -71,6 +65,16 @@ export function Navbar() {
       { href: "/glossary", label: t("glossary"), icon: BookOpen },
     ];
 
+    // Mostrar items mientras se verifica el rol
+    if (isCheckingCompanyRole && isAuthenticated) {
+      return [
+        baseItems[0],
+        { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+        { href: "/events", label: t("events"), icon: Calendar },
+        ...baseItems.slice(1),
+      ];
+    }
+
     if (isAuthenticated && user && user.role === "user") {
       return [
         baseItems[0],
@@ -84,7 +88,8 @@ export function Navbar() {
     if (isAuthenticated && user?.role === "company") {
       return [
         baseItems[0],
-        { href: "/company/dashboard", label: "Company", icon: Building2 },
+        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { href: "/events", label: t("events"), icon: Calendar },
         ...baseItems.slice(1),
       ];
     }
@@ -112,8 +117,18 @@ export function Navbar() {
               href="/"
               className="flex items-center gap-3 group transition-all duration-300 cursor-pointer"
             >
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg shadow-primary/30 group-hover:shadow-xl group-hover:shadow-primary/50 transition-all duration-300 group-hover:scale-105">
-                <Coins className="h-6 w-6 text-white" />
+              <div className="h-12 w-12 relative">
+                <Image
+                  src="/logo.png"
+                  alt="UnitPoints Logo"
+                  fill
+                  className="object-contain group-hover:scale-110 transition-transform duration-300"
+                  priority
+                  onError={(e) => {
+                    // Fallback to default icon if logo doesn't exist
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
               </div>
               <span className="font-display font-bold text-2xl group-hover:text-primary transition-colors duration-300">
                 UnitPoints
@@ -144,94 +159,24 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Indicador de verificación de rol */}
+            {isAuthenticated && isCheckingCompanyRole && (
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
+                <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                <span className="text-xs text-primary font-medium">
+                  Verificando rol...
+                </span>
+              </div>
+            )}
+
             <div className="flex items-center gap-2 p-1 rounded-lg bg-gradient-to-r from-primary/5 via-secondary/5 to-accent/5 border border-primary/10">
               <LanguageToggle />
               <ThemeToggle />
             </div>
             {isAuthenticated && user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="gap-3 px-4 py-2 glass-surface border-primary/30 hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-105"
-                  >
-                    <User className="h-4 w-4" />
-                    {user.name ||
-                      user.email ||
-                      (user.walletAddress
-                        ? `${user.walletAddress.slice(
-                            0,
-                            6
-                          )}...${user.walletAddress.slice(-4)}`
-                        : "User")}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-56 glass-surface-strong border-primary/20"
-                >
-                  <DropdownMenuLabel className="text-glow">
-                    {isOnCompanyOnboarding
-                      ? "Complete Onboarding"
-                      : t("myAccount")}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {!isOnCompanyOnboarding && user.role !== "company" && (
-                    <DropdownMenuItem
-                      asChild
-                      className="hover:bg-primary/10 hover:text-primary transition-colors"
-                    >
-                      <Link href="/dashboard">
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        {t("dashboard")}
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  {!isOnCompanyOnboarding && user.role === "company" && (
-                    <>
-                      <DropdownMenuItem
-                        asChild
-                        className="hover:bg-primary/10 hover:text-primary transition-colors"
-                      >
-                        <Link href="/company/dashboard">
-                          <Building2 className="mr-2 h-4 w-4" />
-                          Company Dashboard
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        asChild
-                        className="hover:bg-primary/10 hover:text-primary transition-colors"
-                      >
-                        <Link href="/company/settings">
-                          <Settings className="mr-2 h-4 w-4" />
-                          Settings
-                        </Link>
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  {isOnCompanyOnboarding && (
-                    <DropdownMenuItem
-                      disabled
-                      className="text-muted-foreground"
-                    >
-                      <Building2 className="mr-2 h-4 w-4" />
-                      Navigation disabled during onboarding
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={logout}
-                    className="text-destructive hover:bg-destructive/10 transition-colors"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    {t("logout")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <PrivyUserButton />
             ) : (
-              <div className="flex items-center gap-2">
-                <ConnectWalletButton />
-              </div>
+              <PrivyLoginButton />
             )}
           </div>
         </div>

@@ -1,380 +1,402 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
+import { use, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useEvents, useAuth } from "@/hooks";
-import type { Activity } from "@/hooks";
+import { useAuth, useToast } from "@/hooks";
 import {
   Calendar,
+  Building2,
   Trophy,
-  Vote,
-  Gift,
-  QrCode,
+  Users,
+  Loader2,
   ArrowLeft,
-  ThumbsUp,
-  ThumbsDown,
+  CheckCircle2,
+  QrCode,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
-import { QRScanner } from "@/components/events/qr-scanner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
+import { CONTRACT_ADDRESSES } from "@/hooks/contracts-frontend/addresses";
+import * as EventManager from "@/hooks/contracts-frontend/scripts/eventManager";
+import * as TokenAdministrator from "@/hooks/contracts-frontend/scripts/tokenAdministrator";
 
-const mockProposals = [
-  {
-    id: 1,
-    title: "Increase Rewards for Top Contributors",
-    description:
-      "Proposal to increase reward amounts by 20% for activities with high participation",
-    votesFor: 245,
-    votesAgainst: 89,
-    totalVotes: 334,
-    status: "active",
-    endDate: Date.now() + 86400000 * 3,
-  },
-  {
-    id: 2,
-    title: "Add New Activity Type: Quiz",
-    description:
-      "Introduce quiz-based activities to make learning more interactive",
-    votesFor: 412,
-    votesAgainst: 156,
-    totalVotes: 568,
-    status: "active",
-    endDate: Date.now() + 86400000 * 5,
-  },
-];
+export default function EventDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const { user } = useAuth();
+  const eventId = parseInt(id);
 
-export default function EventDetailPage() {
-  const params = useParams();
-  const eventId = Number(params.id);
-  const { events, getEventActivities, participateInActivity } = useEvents();
-  const { isAuthenticated } = useAuth();
-  const [activities, setActivities] = useState<Activity[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showQRScanner, setShowQRScanner] = useState(false);
-  const [selectedActivity, setSelectedActivity] = useState<number | null>(null);
+  // Get event info from blockchain
+  const eventInfo = EventManager.getEventInfo(
+    CONTRACT_ADDRESSES.eventManager,
+    BigInt(eventId)
+  );
 
-  const event = events.find((e) => e.id === eventId);
-
-  useEffect(() => {
-    const loadActivities = async () => {
-      setLoading(true);
-      const data = await getEventActivities(eventId);
-      setActivities(data);
-      setLoading(false);
-    };
-    loadActivities();
-  }, [eventId]);
-
-  const getActivityIcon = (type: number) => {
-    switch (type) {
-      case 0:
-        return <Gift className="h-5 w-5" />;
-      case 1:
-        return <Trophy className="h-5 w-5" />;
-      case 2:
-        return <Vote className="h-5 w-5" />;
-      default:
-        return null;
-    }
-  };
-
-  const getActivityTypeName = (type: number) => {
-    switch (type) {
-      case 0:
-        return "Redeem";
-      case 1:
-        return "Earn";
-      case 2:
-        return "Vote";
-      default:
-        return "Unknown";
-    }
-  };
-
-  const handleScanQR = (activityId: number) => {
-    setSelectedActivity(activityId);
-    setShowQRScanner(true);
-  };
-
-  const handleQRScanned = async (qrCode: string) => {
-    if (selectedActivity === null) return;
-
-    try {
-      await participateInActivity(selectedActivity, qrCode);
-      alert("Successfully participated in activity!");
-      setShowQRScanner(false);
-      setSelectedActivity(null);
-    } catch (error) {
-      console.error("Error participating:", error);
-      alert("Failed to participate. Please try again.");
-    }
-  };
-
-  if (!event) {
+  if (eventInfo.isLoading) {
     return (
-      <main className="min-h-screen bg-background">
+      <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
         <Navbar />
-        <div className="container mx-auto px-4 pt-24 pb-16">
-          <p className="text-center text-muted-foreground">Event not found</p>
+        <div className="container px-4 pt-32 pb-24 mx-auto">
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="text-center">
+              <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+              <p className="text-xl text-muted-foreground">
+                Loading event from blockchain...
+              </p>
+            </div>
+          </div>
         </div>
       </main>
     );
   }
 
-  return (
-    <main className="min-h-screen bg-background">
-      <Navbar />
-
-      <div className="relative h-64 md:h-96 w-full overflow-hidden">
-        <Image
-          src={event.image || "/placeholder.svg?height=600&width=1200"}
-          alt={event.name}
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 p-6">
-          <div className="container mx-auto">
-            <Button
-              variant="ghost"
-              asChild
-              className="mb-4 text-white hover:text-white hover:bg-white/20"
-            >
-              <Link href="/events">
+  if (!eventInfo.data) {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+        <Navbar />
+        <div className="container px-4 pt-32 pb-24 mx-auto">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-4xl font-bold mb-4">Event Not Found</h1>
+            <p className="text-muted-foreground mb-8">
+              This event doesn't exist or hasn't been created yet.
+            </p>
+            <Link href={user?.role === "company" ? "/dashboard" : "/events"}>
+              <Button>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Events
-              </Link>
-            </Button>
+                {user?.role === "company"
+                  ? "Back to Dashboard"
+                  : "Back to Events"}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const event = eventInfo.data as any[];
+  const [
+    eventIdData,
+    companyAddress,
+    name,
+    description,
+    sectorId,
+    startDate,
+    endDate,
+    isActive,
+    activityIds,
+  ] = event;
+
+  const startDateObj = new Date(Number(startDate) * 1000);
+  const endDateObj = new Date(Number(endDate) * 1000);
+  const now = new Date();
+  const isUpcoming = startDateObj > now;
+  const isOngoing = startDateObj <= now && endDateObj >= now;
+  const isEnded = endDateObj < now;
+
+  return (
+    <main className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <Navbar />
+      <div className="container px-4 pt-32 pb-24 mx-auto">
+        <div className="max-w-4xl mx-auto">
+          {/* Back Button */}
+          <Link
+            href={user?.role === "company" ? "/dashboard" : "/events"}
+            className="inline-flex items-center text-muted-foreground hover:text-foreground mb-8 transition-colors"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            {user?.role === "company" ? "Back to Dashboard" : "Back to Events"}
+          </Link>
+
+          {/* Event Header */}
+          <Card className="glass-surface border-primary/20 mb-8">
+            <CardHeader>
+              <div className="flex justify-between items-start gap-4">
+                <div className="flex-1">
+                  <CardTitle className="text-3xl md:text-4xl mb-4">
+                    {String(name)}
+                  </CardTitle>
+                  <CardDescription className="text-lg">
+                    {String(description)}
+                  </CardDescription>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Badge
+                    variant={isActive ? "default" : "secondary"}
+                    className={
+                      isActive
+                        ? "bg-green-500/20 text-green-600 border-green-500/30"
+                        : "bg-gray-500/20 text-gray-600"
+                    }
+                  >
+                    {isActive ? "Active" : "Inactive"}
+                  </Badge>
+                  {isUpcoming && (
+                    <Badge className="bg-blue-500/20 text-blue-600 border-blue-500/30">
+                      Upcoming
+                    </Badge>
+                  )}
+                  {isOngoing && (
+                    <Badge className="bg-green-500/20 text-green-600 border-green-500/30">
+                      Ongoing
+                    </Badge>
+                  )}
+                  {isEnded && (
+                    <Badge className="bg-gray-500/20 text-gray-600 border-gray-500/30">
+                      Ended
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Event Info Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="flex items-start gap-3">
+                  <Calendar className="h-5 w-5 text-primary mt-0.5" />
+                  <div>
+                    <p className="font-medium">Start Date</p>
+                    <p className="text-muted-foreground">
+                      {startDateObj.toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Calendar className="h-5 w-5 text-primary mt-0.5" />
+                  <div>
+                    <p className="font-medium">End Date</p>
+                    <p className="text-muted-foreground">
+                      {endDateObj.toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Building2 className="h-5 w-5 text-primary mt-0.5" />
+                  <div>
+                    <p className="font-medium">Company</p>
+                    <p className="text-muted-foreground font-mono text-sm">
+                      {String(companyAddress)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Trophy className="h-5 w-5 text-primary mt-0.5" />
+                  <div>
+                    <p className="font-medium">Activities</p>
+                    <p className="text-muted-foreground">
+                      {activityIds?.length || 0} available
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Activities Section */}
+          <div>
+            <h2 className="text-2xl font-bold mb-6">Event Activities</h2>
+
+            {!activityIds || activityIds.length === 0 ? (
+              <Card className="glass-surface border-primary/20">
+                <CardContent className="p-12 text-center">
+                  <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-50" />
+                  <p className="text-xl text-muted-foreground mb-2">
+                    No activities yet
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    The company will add activities soon
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 gap-4">
+                {activityIds.map((activityId: bigint, index: number) => (
+                  <ActivityCard
+                    key={index}
+                    eventId={BigInt(eventId)}
+                    activityId={activityId}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
-
-      <div className="container mx-auto px-4 pb-16 -mt-16 relative z-10">
-        {/* Event Header */}
-        <Card className="mb-8 border-2">
-          <CardHeader>
-            <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
-              <div className="flex gap-2">
-                <Badge
-                  variant={event.isActive ? "default" : "secondary"}
-                  className="text-sm"
-                >
-                  {event.isActive ? "Active" : "Ended"}
-                </Badge>
-                <Badge variant="outline">
-                  {event.company.slice(0, 6)}...{event.company.slice(-4)}
-                </Badge>
-              </div>
-              <Badge className="bg-accent text-accent-foreground font-bold text-lg px-4 py-2">
-                <Trophy className="h-5 w-5 mr-2" />
-                {event.totalRewards} UPT Total Rewards
-              </Badge>
-            </div>
-            <CardTitle className="text-3xl font-display">
-              {event.name}
-            </CardTitle>
-            <CardDescription className="text-base">
-              {event.description}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Calendar className="h-5 w-5" />
-              <span>
-                {new Date(event.startDate * 1000).toLocaleDateString()} -{" "}
-                {new Date(event.endDate * 1000).toLocaleDateString()}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Tabs defaultValue="activities" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8">
-            <TabsTrigger value="activities">Activities</TabsTrigger>
-            <TabsTrigger value="governance">Event Governance</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="activities">
-            <div>
-              <h2 className="text-2xl font-display font-bold mb-6">
-                Activities
-              </h2>
-              {loading ? (
-                <p className="text-center text-muted-foreground">
-                  Loading activities...
-                </p>
-              ) : activities.length === 0 ? (
-                <p className="text-center text-muted-foreground">
-                  No activities available
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {activities.map((activity) => (
-                    <Card
-                      key={activity.id}
-                      className="hover:border-primary transition-colors"
-                    >
-                      <CardHeader>
-                        <div className="flex justify-between items-start mb-2">
-                          <Badge
-                            variant="outline"
-                            className="flex items-center gap-1"
-                          >
-                            {getActivityIcon(activity.activityType)}
-                            {getActivityTypeName(activity.activityType)}
-                          </Badge>
-                          <Badge className="bg-accent text-accent-foreground font-bold text-base px-3 py-1">
-                            <Trophy className="h-4 w-4 mr-1" />
-                            {activity.rewardAmount} UPT
-                          </Badge>
-                        </div>
-                        <CardTitle className="text-lg">
-                          {activity.name}
-                        </CardTitle>
-                        <CardDescription>
-                          {activity.description}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardFooter>
-                        {activity.activityType === 2 ? (
-                          <Button
-                            className="w-full"
-                            disabled={!activity.isActive || !isAuthenticated}
-                          >
-                            Vote Now
-                          </Button>
-                        ) : (
-                          <Button
-                            className="w-full"
-                            onClick={() => handleScanQR(activity.id)}
-                            disabled={!activity.isActive || !isAuthenticated}
-                          >
-                            <QrCode className="mr-2 h-4 w-4" />
-                            Scan QR Code
-                          </Button>
-                        )}
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="governance">
-            <div>
-              <h2 className="text-2xl font-display font-bold mb-6">
-                Event Governance
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                Vote on proposals to shape this event. Your UPT tokens give you
-                voting power.
-              </p>
-
-              <div className="space-y-6">
-                {mockProposals.map((proposal) => {
-                  const percentFor =
-                    (proposal.votesFor / proposal.totalVotes) * 100;
-                  const percentAgainst =
-                    (proposal.votesAgainst / proposal.totalVotes) * 100;
-                  const daysLeft = Math.ceil(
-                    (proposal.endDate - Date.now()) / (1000 * 60 * 60 * 24)
-                  );
-
-                  return (
-                    <Card
-                      key={proposal.id}
-                      className="hover:border-primary transition-colors"
-                    >
-                      <CardHeader>
-                        <div className="flex justify-between items-start mb-2">
-                          <Badge
-                            variant={
-                              proposal.status === "active"
-                                ? "default"
-                                : "secondary"
-                            }
-                          >
-                            {proposal.status === "active" ? "Active" : "Ended"}
-                          </Badge>
-                          <span className="text-sm text-muted-foreground">
-                            {daysLeft} days left
-                          </span>
-                        </div>
-                        <CardTitle className="text-xl">
-                          {proposal.title}
-                        </CardTitle>
-                        <CardDescription>
-                          {proposal.description}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-green-500 flex items-center gap-1">
-                              <ThumbsUp className="h-4 w-4" />
-                              For: {proposal.votesFor} ({percentFor.toFixed(1)}
-                              %)
-                            </span>
-                            <span className="text-red-500 flex items-center gap-1">
-                              <ThumbsDown className="h-4 w-4" />
-                              Against: {proposal.votesAgainst} (
-                              {percentAgainst.toFixed(1)}%)
-                            </span>
-                          </div>
-                          <Progress value={percentFor} className="h-2" />
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            className="flex-1 bg-green-600 hover:bg-green-700"
-                            disabled={!isAuthenticated}
-                          >
-                            <ThumbsUp className="mr-2 h-4 w-4" />
-                            Vote For
-                          </Button>
-                          <Button
-                            variant="outline"
-                            className="flex-1 border-red-600 text-red-600 hover:bg-red-600 hover:text-white bg-transparent"
-                            disabled={!isAuthenticated}
-                          >
-                            <ThumbsDown className="mr-2 h-4 w-4" />
-                            Vote Against
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
-
-      {/* QR Scanner Modal */}
-      {showQRScanner && (
-        <QRScanner
-          onScan={handleQRScanned}
-          onClose={() => {
-            setShowQRScanner(false);
-            setSelectedActivity(null);
-          }}
-        />
-      )}
     </main>
+  );
+}
+
+// Activity Card Component
+function ActivityCard({
+  eventId,
+  activityId,
+}: {
+  eventId: bigint;
+  activityId: bigint;
+}) {
+  const { toast } = useToast();
+  const { user, isAuthenticated } = useAuth();
+  const [isParticipating, setIsParticipating] = useState(false);
+
+  // Hook for participation
+  const { participateInActivity } =
+    TokenAdministrator.useParticipateInActivity();
+
+  const activityInfo = EventManager.getActivityInfo(
+    CONTRACT_ADDRESSES.eventManager,
+    eventId,
+    activityId
+  );
+
+  const handleParticipate = async () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Login Required",
+        description: "Please login to participate in activities",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!CONTRACT_ADDRESSES.tokenAdministrator) {
+      toast({
+        title: "Error",
+        description: "TokenAdministrator contract not configured",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsParticipating(true);
+    try {
+      const activityName = String((activityInfo.data as any[])[2]);
+
+      // For QR Scan activities, support is always true
+      const hash = await participateInActivity(
+        CONTRACT_ADDRESSES.tokenAdministrator,
+        eventId,
+        activityName,
+        true
+      );
+
+      console.log("Participation transaction:", hash);
+
+      toast({
+        title: "Success!",
+        description: `You've successfully participated! You'll receive ${String(
+          (activityInfo.data as any[])[5]
+        )} UPT tokens.`,
+      });
+
+      // Refetch activity info to update participant count
+      await activityInfo.refetch?.();
+    } catch (error: any) {
+      console.error("Participation error:", error);
+      toast({
+        title: "Participation Failed",
+        description: error.message || "Failed to participate in activity",
+        variant: "destructive",
+      });
+    } finally {
+      setIsParticipating(false);
+    }
+  };
+
+  if (activityInfo.isLoading) {
+    return (
+      <Card className="glass-surface border-primary/20">
+        <CardContent className="p-6">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!activityInfo.data) return null;
+
+  const activity = activityInfo.data as any[];
+  const [
+    actId,
+    evId,
+    name,
+    description,
+    activityType,
+    pointsReward,
+    maxParticipants,
+    currentParticipants,
+    isActive,
+  ] = activity;
+
+  const activityTypeNames = ["Redeem", "Earn", "Vote"];
+  const isFull = Number(currentParticipants) >= Number(maxParticipants);
+
+  return (
+    <Card className="glass-surface border-primary/20 hover:border-primary/40 transition-all">
+      <CardHeader>
+        <div className="flex justify-between items-start gap-4">
+          <div className="flex-1">
+            <CardTitle className="text-xl">{String(name)}</CardTitle>
+            <CardDescription>{String(description)}</CardDescription>
+          </div>
+          <div className="flex flex-col gap-2 items-end">
+            <Badge variant="outline" className="text-primary">
+              {activityTypeNames[Number(activityType)] || "Earn"}
+            </Badge>
+            <div className="flex items-center gap-1 text-yellow-500">
+              <Trophy className="h-4 w-4" />
+              <span className="font-bold">{String(pointsReward)} UPT</span>
+            </div>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Users className="h-4 w-4" />
+            <span>
+              {String(currentParticipants)} / {String(maxParticipants)}{" "}
+              participants
+            </span>
+          </div>
+
+          {isActive && !isFull ? (
+            <Button
+              size="sm"
+              onClick={handleParticipate}
+              disabled={isParticipating}
+            >
+              {isParticipating ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <QrCode className="mr-2 h-4 w-4" />
+                  Scan QR & Participate
+                </>
+              )}
+            </Button>
+          ) : isFull ? (
+            <Badge variant="secondary">Full</Badge>
+          ) : (
+            <Badge variant="secondary">Inactive</Badge>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Zap } from "lucide-react";
 import { ScrollIndicator } from "./scroll-indicator";
@@ -81,21 +82,50 @@ export function HeroSection() {
 
       {/* Content - Compressed for scroll button space */}
       <div className="container relative z-10 px-4 py-8 md:py-10">
-        <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-5">
+        <div className="max-w-4xl mx-auto text-center space-y-2">
           {/* Enhanced Badge */}
           <div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-xs md:text-sm font-medium animate-pulse-glow glass-surface hover-lift"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 via-secondary/10 to-accent/10 border border-primary/20 text-sm font-medium animate-fade-in backdrop-blur-sm"
             style={{
-              opacity: 1 - scrollY * 0.5,
+              transform: `scale(${Math.max(1 - scrollY * 0.15, 0.85)})`,
+              opacity: Math.max(1 - scrollY * 0.6, 0.3),
+              animationDelay: "0.2s",
             }}
           >
             <Sparkles className="h-4 w-4 text-primary animate-pulse" />
             <span className="text-glow">Built on Polkadot Asset Hub</span>
           </div>
 
+          {/* Logo */}
+          <div
+            className="py-4 animate-fade-in flex justify-center"
+            style={{
+              transform: `translateY(${Math.min(
+                scrollY * 25,
+                40
+              )}px) scale(${Math.max(1 - scrollY * 0.2, 0.8)})`,
+              opacity: Math.max(1 - scrollY * 0.6, 0.2),
+              animationDelay: "0.3s",
+            }}
+          >
+            <div className="h-20 w-20 md:h-24 md:w-24 relative">
+              <Image
+                src="/logo.png"
+                alt="UnitPoints Logo"
+                fill
+                className="object-contain drop-shadow-2xl"
+                priority
+                onError={(e) => {
+                  // Fallback: hide if logo doesn't exist
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
+          </div>
+
           {/* Enhanced Main Heading - Reduced size */}
           <h1
-            className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-balance leading-[1.05] tracking-tight"
+            className="font-display font-bold text-4xl md:text-5xl lg:text-6xl text-balance leading-tight tracking-tight pt-2"
             style={{
               transform: `translateY(${Math.min(scrollY * 30, 50)}px)`,
               opacity: Math.max(1 - scrollY * 0.6, 0.2),
@@ -104,7 +134,7 @@ export function HeroSection() {
             {mounted ? (
               // Client-side rendering with translations
               (() => {
-                const text = t("earnPlayGovern");
+                const text = t("earnGovern");
                 const words = text
                   .split(".")
                   .map((word) => word.trim())
@@ -137,7 +167,7 @@ export function HeroSection() {
 
           {/* Enhanced Tagline - Reduced size */}
           <p
-            className="text-base md:text-lg text-muted-foreground text-balance max-w-2xl mx-auto animate-fade-in"
+            className="text-base md:text-lg text-muted-foreground text-balance max-w-2xl mx-auto animate-fade-in pt-4"
             style={{
               transform: `translateY(${Math.min(scrollY * 20, 40)}px)`,
               opacity: Math.max(1 - scrollY * 0.6, 0.2),
