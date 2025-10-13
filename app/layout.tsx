@@ -23,6 +23,11 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "UnitPoints - Earn & Govern.",
   description: "A gamified reward platform on Polkadot Asset Hub",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({

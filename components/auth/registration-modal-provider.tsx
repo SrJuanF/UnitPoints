@@ -5,8 +5,11 @@ import { useAuth } from "@/hooks/core/use-auth";
 import * as UserManager from "@/hooks/contracts-frontend/scripts/userManager";
 import * as CompanyManager from "@/hooks/contracts-frontend/scripts/companyManager";
 import {useState, useEffect} from "react";
+import { usePathname } from "next/navigation";
 
 export function RegistrationModalProvider() {
+  const pathname = usePathname();
+  const hideOnTestPage = (pathname || "").startsWith("/test");
   const { 
     showRegistrationModal, 
     setShowRegistrationModal,
@@ -61,9 +64,10 @@ export function RegistrationModalProvider() {
     setShowRegistrationModal(false);
   };
 
+
   return (
     <RegistrationModal
-      isOpen={isUserRegistered}
+      isOpen={isUserRegistered && !hideOnTestPage}
       onClose={handleCloseModal}
       onRegisterUser={async () => { await handleUserRegistration(); }}
       onRegisterCompany={async (name, description) => { await handleCompanyRegistration(name, description); }}

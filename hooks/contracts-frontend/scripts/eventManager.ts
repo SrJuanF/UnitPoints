@@ -137,12 +137,13 @@ export const useAddActivity = () => {
  * @param eventId ID del evento
  * @returns Hook de wagmi que retorna la información del evento
  */
-export const useGetEventInfo = (eventId: bigint) => {
+export const useGetEventInfo = (eventId?: bigint) => {
   return useReadContract({
     address: CONTRACT_ADDRESSES.eventManager,
     abi: EVENT_MANAGER_ABI,
     functionName: "getEventInfo",
-    args: [eventId],
+    args: eventId !== undefined ? [eventId] : undefined,
+    query: { enabled: eventId !== undefined },
   });
 };
 
@@ -152,12 +153,13 @@ export const useGetEventInfo = (eventId: bigint) => {
  * @param activityName - Nombre de la actividad
  * @returns Hook de wagmi que retorna la información de la actividad
  */
-export const useGetActivityInfo = (eventId: bigint, activityName: string) => {
+export const useGetActivityInfo = (eventId?: bigint, activityName?: string) => {
   return useReadContract({
     address: CONTRACT_ADDRESSES.eventManager,
     abi: EVENT_MANAGER_ABI,
     functionName: "getActivityInfo",
-    args: [eventId, activityName],
+    args: eventId !== undefined && activityName ? [eventId, activityName] : undefined,
+    query: { enabled: eventId !== undefined && !!activityName },
   }) as {
     data: ActivityInfoReturn | undefined;
     isLoading: boolean;
@@ -171,12 +173,13 @@ export const useGetActivityInfo = (eventId: bigint, activityName: string) => {
  * @param eventId - ID del evento
  * @returns Hook de wagmi que retorna las actividades del evento como string[]
  */
-export const useGetEventActivities = (eventId: bigint) => {
+export const useGetEventActivities = (eventId?: bigint) => {
   return useReadContract({
     address: CONTRACT_ADDRESSES.eventManager,
     abi: EVENT_MANAGER_ABI,
     functionName: "getEventActivities",
-    args: [eventId],
+    args: eventId !== undefined ? [eventId] : undefined,
+    query: { enabled: eventId !== undefined },
   }) as {
     data: string[] | undefined;
     isLoading: boolean;
