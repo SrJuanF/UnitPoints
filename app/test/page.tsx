@@ -7,7 +7,12 @@ import { ReadContractCard } from "@/components/test/read-contract-card"
 import { TransactionHistoryCard } from "@/components/test/transaction-history-card"*/
 
 export default function TestPage() {
-  return()
+  return (
+    <main className="min-h-screen bg-background">
+      <Navbar />
+    
+    </main>
+  )
   /*
   return (
     <main className="min-h-screen bg-background">
