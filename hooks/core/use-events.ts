@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { useAccount, useWaitForTransactionReceipt } from "wagmi";
-import { CONTRACT_ADDRESSES } from "@/hooks/contracts-frontend/addresses";
 import * as EventManager from "@/hooks/contracts-frontend/scripts/eventManager";
-
+import * as TokenAdministrator from "@/hooks/contracts-frontend/scripts/tokenAdministrator";
 // Re-export types for convenience
 export type {
   Event,
   Activity,
+  EventInfoReturn,
 } from "@/hooks/contracts-frontend/scripts/eventManager";
-export { ActivityType } from "@/hooks/contracts-frontend/scripts/eventManager";
+export { ActivityType, ProposalType } from "@/hooks/contracts-frontend/scripts/eventManager";
 
 /**
  * Hook for managing events and activities
@@ -18,14 +18,11 @@ export { ActivityType } from "@/hooks/contracts-frontend/scripts/eventManager";
  */
 export function useEvents() {
   const { address } = useAccount();
-  const [events, setEvents] = useState<EventManager.Event[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Get total event count from blockchain
-  const nextEventIdResult = EventManager.getNextEventId(
-    CONTRACT_ADDRESSES.eventManager
-  );
+  const nextEventIdResult = EventManager.useGetNextEventId();
 
   // Initialize the write hooks
   const { createEvent: createEventWrite, isPending: isCreatingEvent } =
@@ -33,87 +30,104 @@ export function useEvents() {
   const { addActivity: addActivityWrite, isPending: isAddingActivity } =
     EventManager.useAddActivity();
 
-  /**
-   * Get all events from blockchain
-   */
-  const getAllEvents = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const totalEvents = nextEventIdResult.data;
+  // Define a maximum number of events to support (can be increased as needed)
+  const MAX_EVENTS = 100;
 
-      if (!totalEvents || totalEvents === BigInt(0)) {
-        setEvents([]);
-        return [];
-      }
+  // Always call the same number of hooks (Rules of Hooks compliance)
+  const eventHooks = Array.from({ length: MAX_EVENTS }, (_, i) => 
+    EventManager.useGetEventInfo(BigInt(i))
+  );
 
-      // Query all events from blockchain (0 to totalEvents-1)
-      const eventPromises = [];
-      for (let i = 0; i < Number(totalEvents); i++) {
-        eventPromises.push(
-          fetch(`/api/events/${i}`).catch(() => null) // Fallback if API doesn't exist
-        );
-      }
-
-      // For now, we'll just return empty array and let components query individually
-      // This is more efficient with React Query's caching
-      setEvents([]);
+  // Generate array of valid event IDs based on nextEventId
+  const eventIds = useMemo(() => {
+    if (!nextEventIdResult.data) {
       return [];
-    } catch (err: any) {
-      setError(err.message || "Failed to fetch events");
-      return [];
-    } finally {
-      setLoading(false);
     }
+    // nextEventId es el próximo ID disponible, por lo que los eventos van de 0 a nextEventId-1
+    const nextEventId = Number(nextEventIdResult.data);
+    const totalEvents = nextEventId; // Si nextEventId = 3, entonces hay eventos 0, 1, 2
+
+    if (totalEvents === 0) {
+      return [];
+    }
+    
+    const ids = Array.from({ length: Math.min(totalEvents, MAX_EVENTS) }, (_, i) => i);
+    return ids;
   }, [nextEventIdResult.data]);
 
-  /**
-   * Get activities for a specific event
-   */
-  const getEventActivities = useCallback(
-    async (eventId: number): Promise<EventManager.Activity[]> => {
-      setLoading(true);
+  // Combine all event data and loading states (only for valid event IDs)
+  const events = useMemo(() => {
+    const validEvents = eventIds
+      .map(eventId => {
+        const hook = eventHooks[eventId];
+        /*console.log(`🔍 [use-events] Event ${eventId} hook:`, {
+          data: hook?.data,
+          isLoading: hook?.isLoading,
+          error: hook?.error
+        });*/
+        return hook?.data;
+      })
+      .filter((data): data is EventManager.EventInfoReturn => data !== undefined);
+    
+    return validEvents;
+  }, [eventIds, eventHooks]);
+
+  const isLoadingEvents = useMemo(() => {
+    const relevantHooks = eventIds.map(id => eventHooks[id]);
+    const isLoading = nextEventIdResult.isLoading || relevantHooks.some(hook => hook?.isLoading);
+    /*console.log("🔍 [use-events] Loading states:", {
+      nextEventIdLoading: nextEventIdResult.isLoading,
+      eventHooksLoading: relevantHooks.map(hook => hook?.isLoading),
+      overallLoading: isLoading
+    });*/
+    return isLoading;
+  }, [nextEventIdResult.isLoading, eventIds, eventHooks]);
+
+  // Check for errors in any of the hooks
+  useEffect(() => {
+    const relevantHooks = eventIds.map(id => eventHooks[id]);
+    const hookErrors = relevantHooks
+      .map(hook => hook?.error)
+      .filter(error => error !== null && error !== undefined);
+    
+
+    if (hookErrors.length > 0) {
+      //console.log("🔍 [use-events] Setting error from hook errors");
+      setError(`Failed to fetch some events: ${hookErrors[0]?.message}`);
+    } else if (nextEventIdResult.error) {
+      //console.log("🔍 [use-events] Setting error from nextEventId");
+      setError(`Failed to get event count: ${nextEventIdResult.error.message}`);
+    } else {
+      //console.log("🔍 [use-events] No errors, clearing error state");
       setError(null);
-      try {
-        // TODO: Implement actual contract read to get event activities
-        // For now, return empty array
-        return [];
-      } catch (err: any) {
-        setError(err.message || "Failed to fetch activities");
-        return [];
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
+    }
+  }, [eventIds, eventHooks, nextEventIdResult.error]);
 
   /**
    * Participate in an activity
    */
+  const { participateInActivity: participateInActivityContract, isPending: isParticipating } = TokenAdministrator.useParticipateInActivity();
+
   const participateInActivity = useCallback(
-    async (activityId: number) => {
+    async (eventId: bigint, activityName: string, support: boolean = true) => {
       if (!address) {
         throw new Error("Wallet not connected");
       }
-      if (!CONTRACT_ADDRESSES.eventManager) {
-        throw new Error("EventManager contract address not configured");
-      }
-
       setLoading(true);
       setError(null);
       try {
-        // TODO: Call the contract function to participate in activity
-        // await EventManager.participateInActivity(CONTRACT_ADDRESSES.eventManager, BigInt(activityId));
-        console.log("Participating in activity:", activityId);
+        console.log("Participating in activity:", { eventId, activityName, support });
+        await participateInActivityContract(eventId, activityName, support);
+        console.log("Successfully participated in activity");
       } catch (err: any) {
+        console.error("Error participating in activity:", err);
         setError(err.message || "Failed to participate in activity");
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [address]
+    [address, participateInActivityContract]
   );
 
   /**
@@ -130,15 +144,11 @@ export function useEvents() {
       if (!address) {
         throw new Error("Wallet not connected");
       }
-      if (!CONTRACT_ADDRESSES.eventManager) {
-        throw new Error("EventManager contract address not configured");
-      }
 
       setLoading(true);
       setError(null);
       try {
         const hash = await createEventWrite(
-          CONTRACT_ADDRESSES.eventManager,
           name,
           description,
           BigInt(sectorId),
@@ -163,18 +173,20 @@ export function useEvents() {
    */
   const addActivity = useCallback(
     async (
-      eventId: number,
+      eventId: bigint,
       name: string,
       description: string,
       activityType: EventManager.ActivityType,
-      points: number,
-      maxParticipants: number
+      points: bigint,
+      maxParticipants: bigint,
+      proposalType: EventManager.ProposalType = EventManager.ProposalType.GENERAL,
+      votingPeriod: bigint = BigInt(7 * 24 * 60 * 60), // 7 days in seconds
+      minVotingPower: bigint = BigInt(1),
+      quorumThreshold: bigint = BigInt(50), // 50%
+      approvalThreshold: bigint = BigInt(50), // 50%
     ) => {
       if (!address) {
         throw new Error("Wallet not connected");
-      }
-      if (!CONTRACT_ADDRESSES.eventManager) {
-        throw new Error("EventManager contract address not configured");
       }
 
       setLoading(true);
@@ -187,17 +199,25 @@ export function useEvents() {
           activityType,
           points,
           maxParticipants,
+          proposalType,
+          votingPeriod,
+          minVotingPower,
+          quorumThreshold,
+          approvalThreshold,
         });
 
         const hash = await addActivityWrite(
-          CONTRACT_ADDRESSES.eventManager,
-          BigInt(eventId),
+          eventId,
           name,
           description,
           activityType,
-          BigInt(points),
-          BigInt(maxParticipants)
-          // Default DAO params will be used (7 days voting, 50% quorum, etc.)
+          points,
+          maxParticipants,
+          proposalType,
+          votingPeriod,
+          minVotingPower,
+          quorumThreshold,
+          approvalThreshold
         );
 
         console.log("✅ Activity transaction submitted:", hash);
@@ -221,15 +241,13 @@ export function useEvents() {
 
   return {
     // State
-    events,
-    loading: loading || isCreatingEvent || isAddingActivity,
-    error,
-    totalEvents: nextEventIdResult.data ? Number(nextEventIdResult.data) : 0,
-    isLoadingTotal: nextEventIdResult.isLoading,
+    events: events, // Now contains complete event information
+    loading: loading || isCreatingEvent || isAddingActivity || isParticipating,
+    error: error,
+    isLoadingEvents: isLoadingEvents,
+    NextIdEvents: nextEventIdResult.data ? Number(nextEventIdResult.data) : 0,
 
     // Actions
-    getAllEvents,
-    getEventActivities,
     participateInActivity,
     createEvent,
     addActivity,

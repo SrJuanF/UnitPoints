@@ -1,6 +1,6 @@
 "use client";
 
-import { useToast } from "@/hooks";
+import { useToast } from "@/components/ui/use-toast";
 import {
   Toast,
   ToastClose,

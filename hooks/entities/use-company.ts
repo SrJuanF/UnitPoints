@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useAccount } from "wagmi";
-import { CONTRACT_ADDRESSES } from "@/hooks/contracts-frontend/addresses";
+import {useAuth} from "@/hooks";
 import * as CompanyManager from "@/hooks/contracts-frontend/scripts/companyManager";
 
 /**
@@ -10,24 +9,22 @@ import * as CompanyManager from "@/hooks/contracts-frontend/scripts/companyManag
  * Provides company registration, status checks, and company data from blockchain
  */
 export function useCompany() {
-  const { address } = useAccount();
+  const {userAddress} = useAuth();
+  const address = userAddress;
 
   // Check if current wallet is an active company
   const isActiveCompanyResult = CompanyManager.isActiveCompany(
-    CONTRACT_ADDRESSES.companyManager,
-    address || "0x0000000000000000000000000000000000000000"
+    address as `0x${string}` || "0x0000000000000000000000000000000000000000"
   );
 
   // Get company data from blockchain
   const companyDataResult = CompanyManager.getCompany(
-    CONTRACT_ADDRESSES.companyManager,
-    address || "0x0000000000000000000000000000000000000000"
+    address as `0x${string}` || "0x0000000000000000000000000000000000000000"
   );
 
   // Get company events
   const companyEventsResult = CompanyManager.getCompanyEvents(
-    CONTRACT_ADDRESSES.companyManager,
-    address || "0x0000000000000000000000000000000000000000"
+    address as `0x${string}` || "0x0000000000000000000000000000000000000000"
   );
 
   // Hook for registering as company
@@ -42,13 +39,9 @@ export function useCompany() {
       if (!address) {
         throw new Error("Wallet not connected");
       }
-      if (!CONTRACT_ADDRESSES.companyManager) {
-        throw new Error("CompanyManager contract address not configured");
-      }
 
       try {
         await registerCompanyWrite(
-          CONTRACT_ADDRESSES.companyManager,
           name,
           description
         );

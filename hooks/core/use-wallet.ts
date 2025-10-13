@@ -1,7 +1,7 @@
 // Enhanced wallet hook with Privy + wagmi integration
 "use client";
 
-import {
+/*import {
   usePrivy,
   useSendTransaction,
   useWallets,
@@ -21,9 +21,10 @@ interface WalletState {
   isConnecting: boolean;
   wallets: ConnectedWallet[];
   activeWallet: ConnectedWallet | null;
-}
+}*/
 
 export function useWallet() {
+  /*
   const { ready, authenticated, user, login, logout } = usePrivy();
   const { sendTransaction } = useSendTransaction();
   const { wallets } = useWallets();
@@ -218,4 +219,5 @@ export function useWallet() {
     user,
     activeWallet,
   };
+  */
 }

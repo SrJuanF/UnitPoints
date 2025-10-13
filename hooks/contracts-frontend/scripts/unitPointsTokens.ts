@@ -1,70 +1,70 @@
 import { useReadContract, useWriteContract } from "wagmi";
 import { Address, Abi } from "viem";
 import UnitPointsTokensABI from "../abis/UnitPointsTokens.json";
+import { CONTRACT_ADDRESSES } from "../addresses/index";
 
 const UNITPOINTS_TOKENS_ABI = UnitPointsTokensABI as Abi;
 
 /**
- * Función para obtener el nombre del token
- * @param contractAddress Dirección del contrato UnitpointsTokens
- * @returns Hook de wagmi que retorna el nombre del token
+ * Obtiene el nombre del token
+ * @returns Nombre del token
  */
-export const name = (contractAddress: Address) => {
-  return useReadContract({
-    address: contractAddress,
+export const name = () => {
+  const { data } = useReadContract({
+    address: CONTRACT_ADDRESSES.unitPointsTokens,
     abi: UNITPOINTS_TOKENS_ABI,
     functionName: "name",
   });
+  return data as string;
 };
 
 /**
- * Función para obtener el símbolo del token
- * @param contractAddress Dirección del contrato UnitpointsTokens
- * @returns Hook de wagmi que retorna el símbolo del token
+ * Obtiene el símbolo del token
+ * @returns Símbolo del token
  */
-export const symbol = (contractAddress: Address) => {
-  return useReadContract({
-    address: contractAddress,
+export const symbol = () => {
+  const { data } = useReadContract({
+    address: CONTRACT_ADDRESSES.unitPointsTokens,
     abi: UNITPOINTS_TOKENS_ABI,
     functionName: "symbol",
   });
+  return data as string;
 };
 
 /**
- * Función para obtener los decimales del token
- * @param contractAddress Dirección del contrato UnitpointsTokens
- * @returns Hook de wagmi que retorna los decimales del token
+ * Obtiene los decimales del token
+ * @returns Decimales del token
  */
-export const decimals = (contractAddress: Address) => {
-  return useReadContract({
-    address: contractAddress,
+export const decimals = () => {
+  const { data } = useReadContract({
+    address: CONTRACT_ADDRESSES.unitPointsTokens,
     abi: UNITPOINTS_TOKENS_ABI,
     functionName: "decimals",
   });
+  return data as number;
 };
 
 /**
- * Función para obtener el suministro total del token
- * @param contractAddress Dirección del contrato UnitpointsTokens
- * @returns Hook de wagmi que retorna el suministro total
+ * Obtiene el suministro total del token
+ * @returns Suministro total del token
  */
-export const totalSupply = (contractAddress: Address) => {
-  return useReadContract({
-    address: contractAddress,
+export const totalSupply = () => {
+  const { data } = useReadContract({
+    address: CONTRACT_ADDRESSES.unitPointsTokens,
     abi: UNITPOINTS_TOKENS_ABI,
     functionName: "totalSupply",
   });
+  return data as bigint;
 };
 
 /**
- * Función para obtener el balance de una dirección
- * @param contractAddress Dirección del contrato UnitpointsTokens
+ * Obtiene el balance de una dirección
  * @param account Dirección de la cuenta
  * @returns Hook de wagmi que retorna el balance de la cuenta
  */
-export const balanceOf = (contractAddress: Address, account: Address) => {
+export const balanceOf = (account: Address) => {
   return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESSES.unitPointsTokens,
     abi: UNITPOINTS_TOKENS_ABI,
     functionName: "balanceOf",
     args: [account],
@@ -72,36 +72,32 @@ export const balanceOf = (contractAddress: Address, account: Address) => {
 };
 
 /**
- * Función para obtener la cantidad permitida para gastar
- * @param contractAddress Dirección del contrato UnitpointsTokens
+ * Obtiene la cantidad permitida para gastar
  * @param owner Dirección del propietario
  * @param spender Dirección del gastador
- * @returns Hook de wagmi que retorna la cantidad permitida
+ * @returns Cantidad permitida
  */
-export const allowance = (
-  contractAddress: Address,
-  owner: Address,
-  spender: Address
-) => {
-  return useReadContract({
-    address: contractAddress,
+export const allowance = (owner: Address, spender: Address) => {
+  const { data } = useReadContract({
+    address: CONTRACT_ADDRESSES.unitPointsTokens,
     abi: UNITPOINTS_TOKENS_ABI,
     functionName: "allowance",
     args: [owner, spender],
   });
+  return data as bigint;
 };
 
 /**
- * Función para obtener la descripción del sector
- * @param contractAddress Dirección del contrato UnitpointsTokens
- * @returns Hook de wagmi que retorna la descripción del sector
+ * Obtiene la descripción del sector
+ * @returns Descripción del sector
  */
-export const sectorDescription = (contractAddress: Address) => {
-  return useReadContract({
-    address: contractAddress,
+export const sectorDescription = () => {
+  const { data } = useReadContract({
+    address: CONTRACT_ADDRESSES.unitPointsTokens,
     abi: UNITPOINTS_TOKENS_ABI,
     functionName: "sectorDescription",
   });
+  return data as string;
 };
 
 /**
@@ -109,11 +105,11 @@ export const sectorDescription = (contractAddress: Address) => {
  * @returns Objeto con la función transfer y estados
  */
 export const useTransfer = () => {
-  const { writeContract, ...rest } = useWriteContract();
+  const { writeContractAsync, ...rest } = useWriteContract();
 
-  const transfer = (contractAddress: Address, to: Address, amount: bigint) => {
-    return writeContract({
-      address: contractAddress,
+  const transfer = async (to: Address, amount: bigint) => {
+    return await writeContractAsync({
+      address: CONTRACT_ADDRESSES.unitPointsTokens,
       abi: UNITPOINTS_TOKENS_ABI,
       functionName: "transfer",
       args: [to, amount],
@@ -128,15 +124,11 @@ export const useTransfer = () => {
  * @returns Objeto con la función approve y estados
  */
 export const useApprove = () => {
-  const { writeContract, ...rest } = useWriteContract();
+  const { writeContractAsync, ...rest } = useWriteContract();
 
-  const approve = (
-    contractAddress: Address,
-    spender: Address,
-    amount: bigint
-  ) => {
-    return writeContract({
-      address: contractAddress,
+  const approve = async (spender: Address, amount: bigint) => {
+    return await writeContractAsync({
+      address: CONTRACT_ADDRESSES.unitPointsTokens,
       abi: UNITPOINTS_TOKENS_ABI,
       functionName: "approve",
       args: [spender, amount],
@@ -147,20 +139,15 @@ export const useApprove = () => {
 };
 
 /**
- * Hook para transferir tokens desde una dirección
+ * Hook para transferir tokens desde una cuenta aprobada
  * @returns Objeto con la función transferFrom y estados
  */
 export const useTransferFrom = () => {
-  const { writeContract, ...rest } = useWriteContract();
+  const { writeContractAsync, ...rest } = useWriteContract();
 
-  const transferFrom = (
-    contractAddress: Address,
-    from: Address,
-    to: Address,
-    amount: bigint
-  ) => {
-    return writeContract({
-      address: contractAddress,
+  const transferFrom = async (from: Address, to: Address, amount: bigint) => {
+    return await writeContractAsync({
+      address: CONTRACT_ADDRESSES.unitPointsTokens,
       abi: UNITPOINTS_TOKENS_ABI,
       functionName: "transferFrom",
       args: [from, to, amount],

@@ -7,6 +7,8 @@ import { MotionProvider } from "@/components/providers/motion-provider";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
+import { RegistrationModalProvider } from "@/components/auth/registration-modal-provider";
+import { AuthLoadingProvider } from "@/components/auth/auth-loading-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -35,21 +37,24 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans antialiased" suppressHydrationWarning>
-        <Web3Providers>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            enableSystem
-            disableTransitionOnChange={false}
-          >
-            <LanguageProvider>
-              <MotionProvider>
-                {children}
-                <Toaster />
-              </MotionProvider>
-            </LanguageProvider>
-          </ThemeProvider>
-        </Web3Providers>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange={false}
+        >
+          <LanguageProvider>
+            <MotionProvider>
+              <Web3Providers>
+                <AuthLoadingProvider>
+                  {children}
+                  <Toaster />
+                  <RegistrationModalProvider />
+                </AuthLoadingProvider>
+              </Web3Providers>
+            </MotionProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

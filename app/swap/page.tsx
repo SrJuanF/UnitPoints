@@ -13,10 +13,10 @@ import { Lock, User, Wallet } from "lucide-react";
 import Link from "next/link";
 
 export default function SwapPage() {
-  const { user, isAuthenticated } = useAuth();
+  const { userRole, authenticated, ready, login, userAddress } = useAuth();
 
   // Check if user has access to swap page (only for users, not companies or guests)
-  const hasAccess = isAuthenticated && user && user.role === "user";
+  const hasAccess = authenticated && userRole === "user";
 
   if (!hasAccess) {
     return (
@@ -54,16 +54,14 @@ export default function SwapPage() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                {!isAuthenticated ? (
+                {!authenticated ? (
                   <Button
-                    asChild
+                    onClick={login}
                     size="lg"
                     className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white shadow-lg hover:shadow-xl transition-all duration-300"
                   >
-                    <Link href="/auth/login">
-                      <Wallet className="mr-2 h-5 w-5" />
-                      Connect MetaMask
-                    </Link>
+                    <Wallet className="mr-2 h-5 w-5" />
+                    Connect Wallet
                   </Button>
                 ) : (
                   <Button

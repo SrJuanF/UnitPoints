@@ -1,6 +1,7 @@
-import { useReadContract, useWriteContract, UseReadContractReturnType } from "wagmi";
+import { useReadContract, useWriteContract } from "wagmi";
 import { Address, Abi } from "viem";
-import EventManagerABI from "../../contracts-frontend/abis/EventManager.json";
+import EventManagerABI from "../abis/EventManager.json";
+import { CONTRACT_ADDRESSES } from "../addresses/index";
 
 const EVENT_MANAGER_ABI = EventManagerABI as Abi;
 
@@ -26,7 +27,7 @@ export interface Event {
   startDate: bigint;
   endDate: bigint;
   isActive: boolean;
-  activityIds: bigint[];
+  // activityIds debe obtenerse por separado usando useGetEventActivities
 }
 
 export interface Activity {
@@ -41,15 +42,36 @@ export interface Activity {
   isActive: boolean;
 }
 
+// Tipos específicos para los valores de retorno del contrato
+export type EventInfoReturn = [
+  bigint,    // eventId (uint32)
+  Address,   // company (address)
+  string,    // name
+  string,    // description
+  bigint,    // sectorTokenId (uint16)
+  bigint,    // startDate (uint64)
+  bigint,    // endDate (uint64)
+  boolean    // isActive
+];
+
+export type ActivityInfoReturn = [
+  boolean,   // isActive
+  number,    // activityType (enum as number)
+  bigint,    // pointsReward (uint32)
+  bigint,    // pointsCost (uint32)
+  bigint,    // maxParticipants (uint16)
+  bigint,    // currentParticipants (uint16)
+  bigint     // proposalId (uint32)
+];
+
 /**
  * Hook para crear un evento
- * @returns Objeto con la función writeContract y estados
+ * @returns Objeto con la función createEvent y estados
  */
 export const useCreateEvent = () => {
   const { writeContractAsync, ...rest } = useWriteContract();
 
   const createEvent = async (
-    contractAddress: Address,
     name: string,
     description: string,
     sectorId: bigint,
@@ -57,7 +79,7 @@ export const useCreateEvent = () => {
     endDate: bigint
   ) => {
     return await writeContractAsync({
-      address: contractAddress,
+      address: CONTRACT_ADDRESSES.eventManager,
       abi: EVENT_MANAGER_ABI,
       functionName: "createEvent",
       args: [name, description, sectorId, startDate, endDate],
@@ -75,12 +97,11 @@ export const useAddActivity = () => {
   const { writeContractAsync, ...rest } = useWriteContract();
 
   const addActivity = async (
-    contractAddress: Address,
     eventId: bigint,
-    name: string,
+    activityName: string,
     description: string,
     activityType: ActivityType,
-    pointsReward: bigint,
+    points: bigint,
     maxParticipants: bigint,
     proposalType: ProposalType,
     votingPeriod: bigint,
@@ -89,15 +110,15 @@ export const useAddActivity = () => {
     approvalThreshold: bigint,
   ) => {
     return await writeContractAsync({
-      address: contractAddress,
+      address: CONTRACT_ADDRESSES.eventManager,
       abi: EVENT_MANAGER_ABI,
       functionName: "addActivity",
       args: [
         eventId,
-        name,
+        activityName,
         description,
         activityType,
-        pointsReward,
+        points,
         maxParticipants,
         proposalType,
         votingPeriod,
@@ -113,11 +134,12 @@ export const useAddActivity = () => {
 
 /**
  * Hook para obtener información de un evento
+ * @param eventId ID del evento
  * @returns Hook de wagmi que retorna la información del evento
  */
-export const useGetEventInfo = (contractAddress: Address, eventId: bigint) => {
+export const useGetEventInfo = (eventId: bigint) => {
   return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESSES.eventManager,
     abi: EVENT_MANAGER_ABI,
     functionName: "getEventInfo",
     args: [eventId],
@@ -125,58 +147,52 @@ export const useGetEventInfo = (contractAddress: Address, eventId: bigint) => {
 };
 
 /**
- * Hook para obtener información de una actividad
+ * Hook para obtener información de una actividad específica
+ * @param eventId - ID del evento
+ * @param activityName - Nombre de la actividad
  * @returns Hook de wagmi que retorna la información de la actividad
  */
-export const useGetActivityInfo = (
-  contractAddress: Address,
-  eventId: bigint,
-  activityName: string
-): UseReadContractReturnType<[string, string, bigint]> => {
+export const useGetActivityInfo = (eventId: bigint, activityName: string) => {
   return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESSES.eventManager,
     abi: EVENT_MANAGER_ABI,
     functionName: "getActivityInfo",
     args: [eventId, activityName],
-  });
+  }) as {
+    data: ActivityInfoReturn | undefined;
+    isLoading: boolean;
+    error: Error | null;
+    refetch: () => void;
+  };
 };
 
 /**
  * Hook para obtener las actividades de un evento
- * @returns Hook de wagmi que retorna un array con los IDs de las actividades del evento
+ * @param eventId - ID del evento
+ * @returns Hook de wagmi que retorna las actividades del evento como string[]
  */
-export const useGetEventActivities = (
-  contractAddress: Address,
-  eventId: bigint
-) => {
+export const useGetEventActivities = (eventId: bigint) => {
   return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESSES.eventManager,
     abi: EVENT_MANAGER_ABI,
     functionName: "getEventActivities",
     args: [eventId],
-  });
+  }) as {
+    data: string[] | undefined;
+    isLoading: boolean;
+    error: Error | null;
+    refetch: () => void;
+  };
 };
 
 /**
- * Hook para obtener un evento específico
- * @returns Hook de wagmi que retorna la información del evento
+ * Hook para obtener el próximo ID de evento
+ * Lee la variable pública nextEventId del contrato
+ * @returns Hook de wagmi que retorna el próximo ID de evento
  */
-export const useGetEvents = (contractAddress: Address, eventId: bigint) => {
+export const useGetNextEventId = () => {
   return useReadContract({
-    address: contractAddress,
-    abi: EVENT_MANAGER_ABI,
-    functionName: "events",
-    args: [eventId],
-  });
-};
-
-/**
- * Hook para obtener el contador de eventos (nextEventId)
- * @returns Hook de wagmi que retorna el número total de eventos creados
- */
-export const useGetNextEventId = (contractAddress: Address) => {
-  return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESSES.eventManager,
     abi: EVENT_MANAGER_ABI,
     functionName: "nextEventId",
   });

@@ -5,9 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowDownUp, Settings, Info, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useToast } from "@/hooks";
-import { useWallet } from "@/hooks";
-import { useContractInteraction } from "@/hooks";
+import { useToast } from "@/components/ui/use-toast";
+import { useAuth } from "@/hooks";
 
 export function SwapCard() {
   const [fromAmount, setFromAmount] = useState("");
@@ -18,8 +17,12 @@ export function SwapCard() {
   const [slippage, setSlippage] = useState(0.5);
   const { toast } = useToast();
 
-  const { isConnected, connect } = useWallet();
-  const { isReady } = useContractInteraction();
+  // Use global authentication to determine connection status
+  const { authenticated, userAddress, login } = useAuth();
+  const isConnected = authenticated && !!userAddress;
+  const connect = async () => {
+    await login();
+  };
   const [isSwapping, setIsSwapping] = useState(false);
   const [swapError, setSwapError] = useState<string | null>(null);
 

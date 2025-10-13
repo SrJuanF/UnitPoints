@@ -3,12 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
-import { ConnectWalletButton } from "@/components/wallet/connect-wallet-button";
+import { ConnectWalletButton } from "@/components/wallet/ConnectWallets";
 import { useLanguage } from "@/components/providers/language-provider";
 import {
   Coins,
@@ -17,14 +17,15 @@ import {
   Users,
   BookOpen,
   Calendar,
+  FlaskConical,
 } from "lucide-react";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, isAuthenticated, isCheckingCompanyRole } = useAuth();
+  const { userRole, authenticated } = useAuth();
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollYRef = useRef(0);
 
   // Check if user is on company onboarding flow
 
@@ -38,37 +39,29 @@ export function Navbar() {
         setIsVisible(true);
       }
       // Hide on scroll down, show on scroll up
-      else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+      else if (currentScrollY > lastScrollYRef.current && currentScrollY > 100) {
         setIsVisible(false);
-      } else if (currentScrollY < lastScrollY) {
+      } else if (currentScrollY < lastScrollYRef.current) {
         setIsVisible(true);
       }
 
-      setLastScrollY(currentScrollY);
+      lastScrollYRef.current = currentScrollY;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+  }, []); // Empty dependency array since we're using ref
 
   const getNavItems = () => {
     const baseItems = [
       { href: "/", label: t("home"), icon: Coins },
       { href: "/about", label: t("about"), icon: Users },
       { href: "/glossary", label: t("glossary"), icon: BookOpen },
+      { href: "/test", label: "Test", icon: FlaskConical },
     ];
 
-    // Mostrar items mientras se verifica el rol
-    if (isCheckingCompanyRole && isAuthenticated) {
-      return [
-        baseItems[0],
-        { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
-        { href: "/events", label: t("events"), icon: Calendar },
-        ...baseItems.slice(1),
-      ];
-    }
-
-    if (isAuthenticated && user && user.role === "user") {
+    // Mostrar items según estado de autenticación y rol
+    if (authenticated && userRole === "user") {
       return [
         baseItems[0],
         { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
@@ -78,14 +71,15 @@ export function Navbar() {
       ];
     }
 
-    if (isAuthenticated && user?.role === "company") {
+    if (authenticated) {
       return [
         baseItems[0],
-        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
         { href: "/events", label: t("events"), icon: Calendar },
         ...baseItems.slice(1),
       ];
     }
+
 
     return [
       baseItems[0],
@@ -109,6 +103,7 @@ export function Navbar() {
             <Link
               href="/"
               className="flex items-center gap-3 group transition-all duration-300 cursor-pointer"
+              prefetch={true}
             >
               <div className="h-12 w-12 relative">
                 <Image
@@ -132,7 +127,7 @@ export function Navbar() {
                 const Icon = item.icon;
                 const isActive = pathname === item.href;
                 return (
-                  <Link key={item.href} href={item.href}>
+                  <Link key={item.href} href={item.href} prefetch={true}>
                     <Button
                       variant={isActive ? "secondary" : "ghost"}
                       size="sm"

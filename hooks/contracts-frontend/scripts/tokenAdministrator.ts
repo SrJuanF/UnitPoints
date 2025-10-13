@@ -1,6 +1,7 @@
 import { useReadContract, useWriteContract } from "wagmi";
 import { Address, Abi } from "viem";
 import TokenAdministratorABI from "../abis/TokenAdministrator.json";
+import { CONTRACT_ADDRESSES } from "../addresses/index";
 
 const TOKEN_ADMINISTRATOR_ABI = TokenAdministratorABI as Abi;
 
@@ -11,12 +12,9 @@ const TOKEN_ADMINISTRATOR_ABI = TokenAdministratorABI as Abi;
 export const useSubscribeToEvent = () => {
   const { writeContractAsync, ...rest } = useWriteContract();
 
-  const subscribeToEvent = async (
-    contractAddress: Address,
-    eventId: bigint
-  ) => {
+  const subscribeToEvent = async (eventId: bigint) => {
     return await writeContractAsync({
-      address: contractAddress,
+      address: CONTRACT_ADDRESSES.tokenAdministrator,
       abi: TOKEN_ADMINISTRATOR_ABI,
       functionName: "subscribeToEvent",
       args: [eventId],
@@ -34,13 +32,12 @@ export const useParticipateInActivity = () => {
   const { writeContractAsync, ...rest } = useWriteContract();
 
   const participateInActivity = async (
-    contractAddress: Address,
     eventId: bigint,
     activityName: string,
     support: boolean
   ) => {
     return await writeContractAsync({
-      address: contractAddress,
+      address: CONTRACT_ADDRESSES.tokenAdministrator,
       abi: TOKEN_ADMINISTRATOR_ABI,
       functionName: "participateInActivity",
       args: [eventId, activityName, support],

@@ -343,9 +343,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.log("Could not load language from localStorage");
     }
-  }, []);
+  }, []); // Empty dependency array to run only once
 
-  const handleSetLanguage = (lang: Language) => {
+  const handleSetLanguage = React.useCallback((lang: Language) => {
     console.log("Setting language to:", lang);
     setLanguageState(lang);
     try {
@@ -353,23 +353,23 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.log("Could not save language to localStorage");
     }
-  };
+  }, []); // No dependencies needed
 
-  const t = (key: TranslationKey): string => {
+  const t = React.useCallback((key: TranslationKey): string => {
     if (!mounted) return key; // Return key during SSR
     const translation =
       translations[language]?.[key] || translations.en[key] || key;
     return translation;
-  };
+  }, [language, mounted]); // Only depend on language and mounted
+
+  const contextValue = React.useMemo(() => ({
+    language,
+    setLanguage: handleSetLanguage,
+    t,
+  }), [language, handleSetLanguage, t]);
 
   return (
-    <LanguageContext.Provider
-      value={{
-        language,
-        setLanguage: handleSetLanguage,
-        t,
-      }}
-    >
+    <LanguageContext.Provider value={contextValue}>
       {children}
     </LanguageContext.Provider>
   );
