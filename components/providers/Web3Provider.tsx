@@ -14,7 +14,7 @@ export const passetHub = defineChain({
   name: 'Polkadot Hub TestNet',
   //network: 'my-custom-chain',
   nativeCurrency: {
-    decimals: 12, // Replace this with the number of decimals for your chain's native token
+    decimals: 18, // Replace this with the number of decimals for your chain's native token
     name: 'PAS',
     symbol: 'PAS'
   },
